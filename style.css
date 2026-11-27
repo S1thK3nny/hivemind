@@ -1,0 +1,106 @@
+:root {
+	/* TODO: Temporary designs for now following my Figma sketch. Not good, not terrible. Hopefully I'll manage to do a redesign when it gets serious. */
+
+	/* Surfaces */
+	--bg-start: #333333;
+	--bg-end: #454545;
+	--panel: #4d4d4d;
+	--code-bg: #3a3a3a;
+	--stroke: #929292;
+
+	/* Text */
+	--text: #ffffff;
+	--muted: #c4c4c4;
+
+	/* Accent  */
+	--accent: #2f8ad6;
+	--accent-strong: #2b6aa0;
+	--accent-soft: #1c3550;
+	--accent-text: #a8d6ff;
+
+	/* Feedback */
+	--success: #3fb950;
+	--success-bg: #1d3426;
+	--success-text: #8fe3a0;
+
+	/* Hint */
+	--hint: #e3a72f;
+	--hint-bg: #3a3019;
+	--hint-text: #ffd37a;
+
+	/* Danger */
+	--danger: #e5534b;
+	--danger-bg: #3d2223;
+	--danger-text: #ffaaa5;
+
+	/* Progress bar track */
+	--track: #666666;
+	--track-border: #a6a6a6;
+
+	--radius-frame: 24px;
+	--radius-panel: 17px;
+
+	--font: "Inter", system-ui, sans-serif;
+	--font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+	background: linear-gradient(132deg, var(--bg-start) 7%, var(--bg-end) 93%) fixed;
+	color: var(--text);
+	font-family: var(--font);
+	font-size: 16px;
+}
+
+main {
+	width: 100%;
+	max-width: 640px;
+	padding: 32px;
+	background: var(--panel);
+	border: 1px solid var(--stroke);
+	border-radius: var(--radius-panel);
+}
+
+h1 {
+	margin: 0 0 4px;
+	font-size: 1.5rem;
+	font-weight: 700;
+}
+
+h2 {
+	margin: 24px 0 8px;
+	font-size: 1.125rem;
+	font-weight: 600;
+}
+
+ul {
+	margin: 0;
+	padding-left: 20px;
+	line-height: 1.7;
+}
+
+.tagline {
+	margin: 0 0 24px;
+	color: var(--muted);
+}
+
+.status {
+	display: inline-block;
+	margin-bottom: 24px;
+	padding: 4px 12px;
+	background: var(--accent-soft);
+	border: 1px solid var(--accent);
+	border-radius: 999px;
+	color: var(--accent-text);
+	font-size: 0.875rem;
+	font-weight: 500;
+}

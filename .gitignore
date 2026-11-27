@@ -1,0 +1,9 @@
+# IDE
+.vscode/*
+!.vscode/settings.json
+
+# Logs and local secrets
+*.log
+.env
+
+node_modules/
