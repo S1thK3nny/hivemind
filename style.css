@@ -104,3 +104,81 @@ ul {
 	font-size: 0.875rem;
 	font-weight: 500;
 }
+
+/* Exercise view */
+
+.option {
+	display: block;
+	margin: 6px 0;
+	cursor: pointer;
+}
+
+.option input {
+	margin-right: 8px;
+}
+
+fieldset:disabled .option {
+	color: var(--muted);
+	cursor: default;
+}
+
+fieldset {
+	margin: 0;
+	padding: 0;
+	border: none;
+}
+
+button,
+.button {
+	display: inline-block;
+	margin-top: 12px;
+	padding: 8px 20px;
+	background: var(--accent);
+	border: none;
+	border-radius: 999px;
+	color: var(--text);
+	font: inherit;
+	font-weight: 600;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+button:hover,
+.button:hover {
+	background: var(--accent-strong);
+}
+
+button:disabled {
+	background: var(--track);
+	cursor: default;
+}
+
+.feedback {
+	padding: 10px 14px;
+	border: 1px solid;
+	border-radius: 8px;
+}
+
+.feedback-success {
+	background: var(--success-bg);
+	border-color: var(--success);
+	color: var(--success-text);
+}
+
+.feedback-hint {
+	background: var(--hint-bg);
+	border-color: var(--hint);
+	color: var(--hint-text);
+}
+
+.feedback-info {
+	background: var(--accent-soft);
+	border-color: var(--accent);
+	color: var(--accent-text);
+}
+
+.feedback-danger {
+	background: var(--danger-bg);
+	border-color: var(--danger);
+	color: var(--danger-text);
+}

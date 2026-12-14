@@ -12,13 +12,10 @@ export function findMistake(exercise, submission) {
 	return mistakes.find((mistake) => mistake.answer === submission) ?? null;
 }
 
-/** @type {string} */
-const WRONG = "Not correct. ";
-
 /**
  * Picks the feedback text for a wrong submission.
  * Wrong attempts: 
- * 1: "Not correct." 
+ * 1: no help (null); 
  * 2: hints[0]; 
  * 3: hints[1]; 
  * 4: the solution.
@@ -27,17 +24,17 @@ const WRONG = "Not correct. ";
  * @param {Exercise} exercise
  * @param {string} submission
  * @param {number} attempt
- * @returns {string}
+ * @returns {string | null}
  */
 export function getFeedback(exercise, submission, attempt) {
 	const data = exercise.exerciseData;
 
-	if (attempt <= 1) return WRONG;
-	if (attempt >= 4) return WRONG + `The correct answer is: ${data.answer}. ${data.explanation}`;
+	if (attempt <= 1) return null;
+	if (attempt >= 4) return `The correct answer is: ${data.answer}. ${data.explanation}`;
 
 	const mistake = findMistake(exercise, submission);
 	/** @type {string[]} */
 	const ladder = mistake ? mistake.hints : data.generalHints;
 
-	return WRONG + ladder[attempt - 2];
+	return ladder[attempt - 2];
 }
