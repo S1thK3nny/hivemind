@@ -1,4 +1,4 @@
-/** @import { Skill } from "../enums/skills.js" */
+import { Skill } from "../enums/skills.js";
 /** @import { ExerciseType } from "../enums/exercise_types.js" */
 
 /**
@@ -45,6 +45,15 @@ export class Exercise {
 
 		if (data.skills.length === 0) {
 			throw new Error(`${data.id}: has no skills`);
+		}
+
+		/** @type {string[]} */
+		const validSkills = Object.values(Skill);
+
+		for (const skill of [...data.skills, ...data.requires]) {
+			if (!validSkills.includes(skill)) {
+				throw new Error(`${data.id}: unknown skill "${skill}"`);
+			}
 		}
 
 		if (data.generalHints.length !== HINT_LEVELS) {
