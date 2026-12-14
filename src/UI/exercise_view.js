@@ -1,7 +1,8 @@
 import { MultipleChoice } from "../ITS/exercises/multiple_choice.js";
-import { getFeedback } from "../ITS/hints.js";
+import { findMistake, getFeedback } from "../ITS/hints.js";
 import { getElement, showBar, hideBar } from "./dom_helpers.js";
 /** @import { Exercise } from "../ITS/exercises/exercise.js" */
+/** @import { Learner, Attempt } from "../ITS/learner.js"; */
 
 /** @type {number} */
 const MAX_ATTEMPTS = 4;
@@ -36,9 +37,10 @@ function showOptions(answerArea, options) {
 
 /**
  * @param {Exercise} exercise
+ * @param {Learner} learner
  * @returns {void}
  */
-export function showExercise(exercise) {
+export function showExercise(exercise, learner) {
 	const prompt = getElement("exercise-prompt");
 	const answerArea = getElement("answer-area");
 	const verdict = getElement("verdict");
@@ -69,14 +71,28 @@ export function showExercise(exercise) {
 			return;
 		}
 
-		if (exercise.isCorrect(picked.value).correct) {
+		attempt += 1;
+
+		/** @type {boolean} */
+		const correct = exercise.isCorrect(picked.value).correct;
+
+		/** @type {Attempt} */
+		const record = {
+			exerciseId: exercise.exerciseData.id,
+			submission: picked.value,
+			correct,
+			mistakeId: correct ? null : (findMistake(exercise, picked.value)?.id ?? null),
+			attemptNumber: attempt,
+		};
+		learner.recordAttempt(record);
+
+		if (correct) {
 			showBar(verdict, CORRECT, "success");
 			showBar(help, exercise.exerciseData.explanation, "info");
 			controls.disabled = true;
 			return;
 		}
 
-		attempt += 1;
 		showBar(verdict, WRONG, "danger");
 
 		const helpText = getFeedback(exercise, picked.value, attempt);
