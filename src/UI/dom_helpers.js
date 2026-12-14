@@ -1,3 +1,5 @@
+import { Learner, LEARNER_STATE_KEY } from "../ITS/learner.js";
+
 /**
  * Needs a matching .feedback-<kind> class in style.css
  * @typedef {"success" | "danger" | "hint" | "info"} BarKind
@@ -32,4 +34,12 @@ export function showBar(bar, text, kind) {
  */
 export function hideBar(bar) {
 	bar.hidden = true;
+}
+
+/**
+ * Loads the saved learner from localStorage (or a fresh one if nothing is saved yet)
+ * @returns {Learner}
+ */
+export function getLearner() {
+	return new Learner(JSON.parse(localStorage.getItem(LEARNER_STATE_KEY) ?? "null"));
 }
