@@ -22,12 +22,52 @@
  * @property {string[]} generalHints
  */
 
+/** @type {number} */
+const HINT_LEVELS = 2;
+
 export class Exercise {
 	/**
 	 * @param {ExerciseData} exerciseData
 	 */
 	constructor(exerciseData) {
 		this.exerciseData = exerciseData;
+		this.#validate();
+	}
+
+	/**
+	 * Checks the rules that every exercise type shares.
+	 *
+	 * @throws {Error}
+	 * @returns {void}
+	 */
+	#validate() {
+		const data = this.exerciseData;
+
+		if (data.skills.length === 0) {
+			throw new Error(`${data.id}: has no skills`);
+		}
+
+		if (data.generalHints.length !== HINT_LEVELS) {
+			throw new Error(`${data.id}: generalHints has ${data.generalHints.length} hints, expected ${HINT_LEVELS}`);
+		}
+
+		/** @type {Set<string>} */
+		const seenMistakeIds = new Set();
+
+		for (const mistake of data.predictedMistakes) {
+			if (mistake.answer === data.answer) {
+				throw new Error(`${data.id}: "${mistake.id}" has the correct answer as its answer`);
+			}
+
+			if (mistake.hints.length !== HINT_LEVELS) {
+				throw new Error(`${data.id}: "${mistake.id}" has ${mistake.hints.length} hints, expected ${HINT_LEVELS}`);
+			}
+
+			if (seenMistakeIds.has(mistake.id)) {
+				throw new Error(`${data.id}: predicted mistake id "${mistake.id}" is used twice`);
+			}
+			seenMistakeIds.add(mistake.id);
+		}
 	}
 
 	/**

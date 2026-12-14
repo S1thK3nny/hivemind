@@ -1,0 +1,40 @@
+import { Exercise } from "./exercise.js"
+/** @import { ExerciseData } from "./exercise.js" */
+
+/**
+ * @typedef {ExerciseData & { options: string[] }} MultipleChoiceExerciseData
+ */
+
+export class MultipleChoice extends Exercise {
+	/**
+	 * @param {MultipleChoiceExerciseData} exerciseData
+	 */
+	constructor(exerciseData) {
+		super(exerciseData);
+
+		/** @type {string[]} */
+		this.options = exerciseData.options;
+
+		this.#validate();
+	}
+
+	/**
+	 * Checks that the answer and every predicted mistakes answer are viable options.
+	 *
+	 * @throws {Error}
+	 * @returns {void}
+	 */
+	#validate() {
+		const data = this.exerciseData;
+
+		if (!this.options.includes(data.answer)) {
+			throw new Error(`${data.id}: "${data.answer}" is not one of the options`);
+		}
+
+		for (const mistake of data.predictedMistakes) {
+			if (!this.options.includes(mistake.answer)) {
+				throw new Error(`${data.id}: "${mistake.id}" has answer "${mistake.answer}", which is not one of the options`);
+			}
+		}
+	}
+}
