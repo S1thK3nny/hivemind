@@ -8,8 +8,12 @@
  * @returns {PredictedMistake | null}
  */
 export function findMistake(exercise, submission) {
-	// TODO
+	const mistakes = exercise.exerciseData.predictedMistakes;
+	return mistakes.find((mistake) => mistake.answer === submission) ?? null;
 }
+
+/** @type {string} */
+const WRONG = "Not correct. ";
 
 /**
  * Picks the feedback text for a wrong submission.
@@ -26,5 +30,14 @@ export function findMistake(exercise, submission) {
  * @returns {string}
  */
 export function getFeedback(exercise, submission, attempt) {
-	// TODO
+	const data = exercise.exerciseData;
+
+	if (attempt <= 1) return WRONG;
+	if (attempt >= 4) return WRONG + `The correct answer is: ${data.answer}. ${data.explanation}`;
+
+	const mistake = findMistake(exercise, submission);
+	/** @type {string[]} */
+	const ladder = mistake ? mistake.hints : data.generalHints;
+
+	return WRONG + ladder[attempt - 2];
 }
