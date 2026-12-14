@@ -1,0 +1,21 @@
+[
+	{
+		"id": "test",
+		"type": "multiple_choice",
+		"skills": ["registry_artifacts"],
+		"requires": [],
+		"reading": "Test setup for how the questions will look",
+		"prompt": "Is JavaScript a bad language?",
+		"options": ["Yes", "Oh yeah", "Definitely"],
+		"answer": "Yes",
+		"explanation": "Syntax",
+		"predictedMistakes": [
+			{
+				"id": "chose_definitely",
+				"answer": "Definitely",
+				"hints": ["Definitely is definitely not the correct answer.", "I already told you this is wrong."]
+			}
+		],
+		"generalHints": ["Read the question again.", "The answer is in the question."]
+	}
+]
