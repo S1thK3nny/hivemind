@@ -16,6 +16,9 @@ const CORRECT = "Correct!";
 /** @type {string} */
 const WRONG = "Not correct.";
 
+/** @type {string} */
+const NO_ANSWER = "Enter or pick an answer first.";
+
 /** @type {Partial<Record<InputFormat, string>>} */
 const PLACEHOLDER_BY_FORMAT = {
 	[InputFormats.HEX]: "Hex bytes",
@@ -36,7 +39,7 @@ function showOptions(answerArea, options) {
 
 		const radio = document.createElement("input");
 		radio.type = "radio";
-		radio.name = "option";
+		radio.name = "answer";
 		radio.value = option;
 
 		label.append(radio, option);
@@ -54,6 +57,7 @@ function showInput(answerArea, format) {
 
 	const input = document.createElement("input");
 	input.type = "text";
+	input.className = "answer-input";
 	input.name = "answer";
 	input.placeholder = PLACEHOLDER_BY_FORMAT[format] ?? "";
 	input.autocomplete = "off";
@@ -93,9 +97,9 @@ export function showExercise(exercise, learner) {
 	form.onsubmit = (event) => {
 		event.preventDefault();
 
-		const picked = /** @type {HTMLInputElement | null} */ (form.querySelector('input[name="option"]:checked'));
-		if (!picked) {
-			showBar(verdict, "Pick an option first.", "hint");
+		const submission = /** @type {string | null} */ (new FormData(form).get("answer"));
+		if (submission === null || submission.trim() === "") {
+			showBar(verdict, NO_ANSWER, "hint");
 			hideBar(help);
 			return;
 		}
@@ -103,14 +107,14 @@ export function showExercise(exercise, learner) {
 		attempt += 1;
 
 		/** @type {boolean} */
-		const correct = exercise.isCorrect(picked.value);
+		const correct = exercise.isCorrect(submission);
 
 		/** @type {Attempt} */
 		const record = {
 			exerciseId: exercise.exerciseData.id,
-			submission: picked.value,
+			submission,
 			correct,
-			mistakeId: correct ? null : (findMistake(exercise, picked.value)?.id ?? null),
+			mistakeId: correct ? null : (findMistake(exercise, submission)?.id ?? null),
 			attemptNumber: attempt,
 		};
 		learner.recordAttempt(record);
@@ -124,7 +128,7 @@ export function showExercise(exercise, learner) {
 
 		showBar(verdict, WRONG, "danger");
 
-		const helpText = getFeedback(exercise, picked.value, attempt);
+		const helpText = getFeedback(exercise, submission, attempt);
 
 		if (attempt >= MAX_ATTEMPTS) {
 			showBar(help, helpText ?? "", "info");

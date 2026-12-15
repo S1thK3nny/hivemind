@@ -31,5 +31,38 @@
 			"Look at the length of the raw data before looking at its content.",
 			"Each format has a fixed length. Compare the length of the raw data with that of each format."
 		]
+	},
+	{
+		"id": "ts_fix_byte_order",
+		"type": "input",
+		"format": "hex",
+		"skills": ["timestamps"],
+		"requires": [],
+		"reading": "A byte is written as two hexadecimal digits, so 8 bytes are written as 16 digits. A number that takes up several bytes can be stored in two different orders: In big endian, the most significant byte is stored first, the same way we write numbers. In little endian, the least significant byte is stored first, the one with the smallest place value, like the last digit of a decimal number.\n\nWindows stores its timestamps in little endian. The 4 byte number 12 34 56 78 is stored as 78 56 34 12.\n\nBefore you can convert a stored value into a date, you have to put its bytes back in reading order. Reverse the order of the bytes, but keep the two digits of each byte together.",
+		"prompt": "You identified the ShutdownTime value 80 0D A6 7E 72 34 DC 01 as a FILETIME. Before converting it into a date, you need the 64bit number it stores.\nWrite its 8 bytes in reading order, most significant byte first.",
+		"answer": "01 DC 34 72 7E A6 0D 80",
+		"explanation": "FILETIME is stored in little endian, so the least significant byte 80 comes first and the most significant byte 01 comes last. Reversing the order of the bytes whilekeeping the two digits in each byte gives the number 134039755270000000 in decimal.\nA FILETIME from recent years starts with 01 D in reading order, which can help as a quick sanity check.",
+		"predictedMistakes": [
+			{
+				"id": "not_reversed",
+				"answer": "80 0D A6 7E 72 34 DC 01",
+				"hints": [
+					"FILETIME is stored in little endian. Is the first stored byte the most or the least significant one?",
+					"The first stored byte, 80, is the least significant one, so it belongs at the end. Write the bytes in reverse order."
+				]
+			},
+			{
+				"id": "reversed_digits",
+				"answer": "10 CD 43 27 E7 6A D0 08",
+				"hints": [
+					"A byte is two hex digits, and those two digits always stay together. Did you keep them together?",
+					"Reverse the order of the bytes, not of the single digits. The last stored byte, 01, stays 01 and comes first."
+				]
+			}
+		],
+		"generalHints": [
+			"Little endian means the least significant byte is stored first. To read the number, that order has to change.",
+			"Reverse the order of the 8 bytes and keep the two digits of each byte together. A FILETIME from recent years starts with 01 D in reading order."
+		]
 	}
 ]

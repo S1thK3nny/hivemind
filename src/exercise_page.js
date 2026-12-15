@@ -5,7 +5,7 @@ import { getElement, getLearner } from "./UI/dom_helpers.js";
 const exercises = await loadExercises();
 const learner = getLearner();
 
-showExercise([...exercises.values()][0], learner);
+showExercise([...exercises.values()][1], learner);
 
 /** TODO: Remove me */
 const button = getElement("submit-exercise");
