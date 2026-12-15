@@ -2,7 +2,7 @@ import { MultipleChoice } from "../ITS/exercises/multiple_choice.js";
 import { findMistake, getFeedback } from "../ITS/hints.js";
 import { getElement, showBar, hideBar } from "./dom_helpers.js";
 /** @import { Exercise } from "../ITS/exercises/exercise.js" */
-/** @import { Learner, Attempt } from "../ITS/learner.js"; */
+/** @import { Learner, Attempt } from "../ITS/learner/learner.js"; */
 
 /** @type {number} */
 const MAX_ATTEMPTS = 4;

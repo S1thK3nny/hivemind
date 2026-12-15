@@ -4,4 +4,5 @@ import { getLearner } from "./UI/dom_helpers.js";
 
 const exercises = await loadExercises();
 const learner = getLearner();
-showExercise(exercises[0], learner);
+
+showExercise([...exercises.values()][0], learner);

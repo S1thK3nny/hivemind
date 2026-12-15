@@ -1,4 +1,4 @@
-import { Learner, LEARNER_STATE_KEY } from "../ITS/learner.js";
+import { Learner, LEARNER_STATE_KEY } from "../ITS/learner/learner.js";
 
 /**
  * Needs a matching .feedback-<kind> class in style.css
