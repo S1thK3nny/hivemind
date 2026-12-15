@@ -1,14 +1,11 @@
 import { MultipleChoice } from "../ITS/exercises/multiple_choice.js";
 import { Input } from "../ITS/exercises/input.js";
 import { InputFormats } from "../ITS/enums/input_formats.js";
-import { findMistake, getFeedback } from "../ITS/hints.js";
+import { findMistake, getFeedback, MAX_ATTEMPTS } from "../ITS/hints.js";
 import { getElement, showBar, hideBar } from "./dom_helpers.js";
 /** @import { Exercise } from "../ITS/exercises/exercise.js" */
 /** @import { Learner, Attempt } from "../ITS/learner/learner.js"; */
 /** @import { InputFormat } from "../ITS/enums/input_formats.js" */
-
-/** @type {number} */
-const MAX_ATTEMPTS = 4;
 
 /** @type {string} */
 const CORRECT = "Correct!";
@@ -93,6 +90,9 @@ export function showExercise(exercise, learner) {
 
 	let attempt = 0;
 
+	/** @type {number} */
+	const shownAt = performance.now();
+
 	// onsubmit instead of addEventListener, so a new exercise replaces the old handler instead of adding one.
 	form.onsubmit = (event) => {
 		event.preventDefault();
@@ -116,6 +116,7 @@ export function showExercise(exercise, learner) {
 			correct,
 			mistakeId: correct ? null : (findMistake(exercise, submission)?.id ?? null),
 			attemptNumber: attempt,
+			timeElapsed: Math.round(performance.now() - shownAt),
 		};
 		learner.recordAttempt(record);
 

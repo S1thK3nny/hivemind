@@ -13,9 +13,6 @@ export const MASTERY_THRESHOLD = 0.9;
 /** @type {number} */
 export const SUCCESS_WITH_HINTS = 0.5;
 
-/** @type {number} */
-export const FIRST_HINTED_ATTEMPT = 3;
-
 /**
  * @param {number} successes
  * @param {number} failures

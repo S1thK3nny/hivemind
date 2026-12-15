@@ -1,4 +1,5 @@
 import { Skill } from "../enums/skills.js";
+import { HINT_LEVELS } from "../hints.js";
 /** @import { ExerciseType } from "../enums/exercise_types.js" */
 
 /**
@@ -21,9 +22,6 @@ import { Skill } from "../enums/skills.js";
  * @property {PredictedMistake[]} predictedMistakes
  * @property {string[]} generalHints
  */
-
-/** @type {number} */
-const HINT_LEVELS = 2;
 
 export class Exercise {
 	/**

@@ -1,5 +1,17 @@
 /** @import { Exercise, PredictedMistake } from "./exercises/exercise.js" */
 
+/** @type {number} */
+export const HINT_LEVELS = 2;
+
+/** @type {number} */
+export const FIRST_HINT_ATTEMPT = 2;
+
+/** @type {number} */
+export const FIRST_HINTED_ATTEMPT = FIRST_HINT_ATTEMPT + 1;
+
+/** @type {number} */
+export const MAX_ATTEMPTS = FIRST_HINT_ATTEMPT + HINT_LEVELS;
+
 /**
  * Finds the predicted mistake that matches the submission.
  *
@@ -29,12 +41,12 @@ export function findMistake(exercise, submission) {
 export function getFeedback(exercise, submission, attempt) {
 	const data = exercise.exerciseData;
 
-	if (attempt <= 1) return null;
-	if (attempt >= 4) return `The correct answer is: ${data.answer}. ${data.explanation}`;
+	if (attempt < FIRST_HINT_ATTEMPT) return null;
+	if (attempt >= MAX_ATTEMPTS) return `The correct answer is: ${data.answer}. ${data.explanation}`;
 
 	const mistake = findMistake(exercise, submission);
 	/** @type {string[]} */
 	const ladder = mistake ? mistake.hints : data.generalHints;
 
-	return ladder[attempt - 2];
+	return ladder[attempt - FIRST_HINT_ATTEMPT];
 }

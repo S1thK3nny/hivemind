@@ -1,7 +1,8 @@
 /** @import { Skill } from "../enums/skills"; */
 /** @import { Exercise } from "../exercises/exercise"; */
 
-import { FIRST_HINTED_ATTEMPT, MASTERY_THRESHOLD, SUCCESS_WITH_HINTS, updatePFA } from "./pfa.js";
+import { MASTERY_THRESHOLD, SUCCESS_WITH_HINTS, updatePFA } from "./pfa.js";
+import { FIRST_HINTED_ATTEMPT } from "../hints.js";
 
 /**
  * @typedef {Object} Attempt
@@ -10,6 +11,7 @@ import { FIRST_HINTED_ATTEMPT, MASTERY_THRESHOLD, SUCCESS_WITH_HINTS, updatePFA 
  * @property {boolean} correct
  * @property {string | null} mistakeId
  * @property {number} attemptNumber
+ * @property {number} timeElapsed
  */
 
 /**
