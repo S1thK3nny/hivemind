@@ -1,21 +1,35 @@
 [
 	{
-		"id": "test",
+		"id": "ts_recognise_format",
 		"type": "multiple_choice",
-		"skills": ["registry_artifacts"],
+		"skills": ["timestamps"],
 		"requires": [],
-		"reading": "Test setup for how the questions will look",
-		"prompt": "Is JavaScript a bad language?",
-		"options": ["Yes", "Oh yeah", "Definitely"],
-		"answer": "Yes",
-		"explanation": "Syntax",
+		"reading": "Windows stores points in time in several formats. Three of these formats appear repeatedly in registry evidence:\n\nFILETIME: 8 bytes. This is a 64bit count of 100 nanosecond intervals since 1601-01-01 00:00 UTC.\nUnix time: 4 bytes. A 32bit count of seconds since 1970-01-01 00:00 UTC.\nSYSTEMTIME: 16 bytes. Eight 2 byte fields: year, month, day of the week, day, hour, minute, second and millisecond.\n\nAll three are stored as little endian, so the least significant byte comes first. The length of a value is often the quickest way to tell them apart.",
+		"prompt": "While analysing the SYSTEM hive of a seized laptop, you find the value ShutdownTime under ControlSet001\\Control\\Windows.\nIts raw data is 80 0D A6 7E 72 34 DC 01.\nWhich timestamp format is this?",
+		"options": ["Unix timestamp", "FILETIME", "SYSTEMTIME"],
+		"answer": "FILETIME",
+		"explanation": "As FILETIME, the value returns 2025-10-03 14:32:07 UTC.\nWhen read as Unix time, it would represent a time billions of years in the future; Meanwhile, SYSTEMTIME requires 16 bytes. That doesn't match the length of the raw data.",
 		"predictedMistakes": [
 			{
-				"id": "chose_definitely",
-				"answer": "Definitely",
-				"hints": ["Definitely is definitely not the correct answer.", "I already told you this is wrong."]
+				"id": "chose_unix",
+				"answer": "Unix timestamp",
+				"hints": [
+					"Count the bytes in the raw data. Every pair of hex digits is one byte.",
+					"A Unix timestamp is 4 bytes long, but this value has 8. Which format is exactly 8 bytes long?"
+				]
+			},
+			{
+				"id": "chose_systemtime",
+				"answer": "SYSTEMTIME",
+				"hints": [
+					"Count the bytes in the raw data. Every pair of hex digits is one byte.",
+					"A SYSTEMTIME is 16 bytes long: eight 2-byte fields for year, month, day of the week, day, hour, minute, second and millisecond. This value has only 8."
+				]
 			}
 		],
-		"generalHints": ["Read the question again.", "The answer is in the question."]
+		"generalHints": [
+			"Look at the length of the raw data before looking at its content.",
+			"Each format has a fixed length. Compare the length of the raw data with that of each format."
+		]
 	}
 ]
