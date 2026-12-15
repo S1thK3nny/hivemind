@@ -64,7 +64,7 @@ export class Exercise {
 		const seenMistakeIds = new Set();
 
 		for (const mistake of data.predictedMistakes) {
-			if (mistake.answer === data.answer) {
+			if (this.normalize(mistake.answer) === this.normalize(data.answer)) {
 				throw new Error(`${data.id}: "${mistake.id}" has the correct answer as its answer`);
 			}
 
@@ -81,10 +81,18 @@ export class Exercise {
 
 	/**
 	 * @param {string} submission
-	 * @returns {{ correct: boolean, submission: string }}
+	 * @returns {boolean}
 	 */
 	isCorrect(submission) {
-		const correct = this.exerciseData.answer === submission;
-		return { correct, submission };
+		return this.normalize(this.exerciseData.answer) === this.normalize(submission);
+	}
+
+	/**
+	 * Useless here, but allows for classes like Input to override it and normalize their input before checking correctness.
+	 * @param {string} text
+	 * @returns {string}
+	 */
+	normalize(text) {
+		return text;
 	}
 }

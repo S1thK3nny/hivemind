@@ -9,7 +9,7 @@
  */
 export function findMistake(exercise, submission) {
 	const mistakes = exercise.exerciseData.predictedMistakes;
-	return mistakes.find((mistake) => mistake.answer === submission) ?? null;
+	return mistakes.find((mistake) => exercise.normalize(mistake.answer) === exercise.normalize(submission)) ?? null;
 }
 
 /**

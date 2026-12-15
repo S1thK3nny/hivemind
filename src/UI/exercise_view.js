@@ -74,7 +74,7 @@ export function showExercise(exercise, learner) {
 		attempt += 1;
 
 		/** @type {boolean} */
-		const correct = exercise.isCorrect(picked.value).correct;
+		const correct = exercise.isCorrect(picked.value);
 
 		/** @type {Attempt} */
 		const record = {

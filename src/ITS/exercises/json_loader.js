@@ -1,10 +1,12 @@
 import { MultipleChoice } from "./multiple_choice.js";
 import { ExerciseType } from "../enums/exercise_types.js"
+import { Input } from "./input.js";
 /** @import { Exercise, ExerciseData } from "./exercise.js" */
 
 /** @type {Partial<Record<ExerciseType, typeof Exercise>>} */
 const CLASS_BY_TYPE = {
         [ExerciseType.MULTIPLE_CHOICE]: MultipleChoice,
+        [ExerciseType.INPUT]: Input,
         /** TODO: Add all yet to come classes */
 };
 
