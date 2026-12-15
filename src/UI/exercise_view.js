@@ -1,8 +1,11 @@
 import { MultipleChoice } from "../ITS/exercises/multiple_choice.js";
+import { Input } from "../ITS/exercises/input.js";
+import { InputFormats } from "../ITS/enums/input_formats.js";
 import { findMistake, getFeedback } from "../ITS/hints.js";
 import { getElement, showBar, hideBar } from "./dom_helpers.js";
 /** @import { Exercise } from "../ITS/exercises/exercise.js" */
 /** @import { Learner, Attempt } from "../ITS/learner/learner.js"; */
+/** @import { InputFormat } from "../ITS/enums/input_formats.js" */
 
 /** @type {number} */
 const MAX_ATTEMPTS = 4;
@@ -12,6 +15,12 @@ const CORRECT = "Correct!";
 
 /** @type {string} */
 const WRONG = "Not correct.";
+
+/** @type {Partial<Record<InputFormat, string>>} */
+const PLACEHOLDER_BY_FORMAT = {
+	[InputFormats.HEX]: "Hex bytes",
+	[InputFormats.DATETIME]: "YYYY-MM-DD HH:MM:SS",
+};
 
 /**
  * @param {HTMLElement} answerArea
@@ -36,6 +45,24 @@ function showOptions(answerArea, options) {
 }
 
 /**
+ * @param {HTMLElement} answerArea
+ * @param {InputFormat} format
+ * @returns {void}
+ */
+function showInput(answerArea, format) {
+	answerArea.replaceChildren();
+
+	const input = document.createElement("input");
+	input.type = "text";
+	input.name = "answer";
+	input.placeholder = PLACEHOLDER_BY_FORMAT[format] ?? "";
+	input.autocomplete = "off";
+	input.spellcheck = false;
+
+	answerArea.append(input);
+}
+
+/**
  * @param {Exercise} exercise
  * @param {Learner} learner
  * @returns {void}
@@ -56,6 +83,8 @@ export function showExercise(exercise, learner) {
 
 	if (exercise instanceof MultipleChoice) {
 		showOptions(answerArea, exercise.options);
+	} else if (exercise instanceof Input) {
+		showInput(answerArea, exercise.format);
 	}
 
 	let attempt = 0;
