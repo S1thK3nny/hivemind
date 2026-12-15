@@ -64,5 +64,46 @@
 			"Little endian means the least significant byte is stored first. To read the number, that order has to change.",
 			"Reverse the order of the 8 bytes and keep the two digits of each byte together. A FILETIME from recent years starts with 01 D in reading order."
 		]
+	},
+	{
+		"id": "ts_utc_to_local",
+		"type": "input",
+		"format": "datetime",
+		"skills": ["timestamps"],
+		"requires": [],
+		"reading": "Converters and forensic tools show FILETIME values in UTC. To know what the user saw on the screen, you need the computers local time. The time zone settings are stored in the SYSTEM hive under ControlSet001\\Control\\TimeZoneInformation:\n\nTimeZoneKeyName: the name of the time zone.\nBias: the offset of local standard time from UTC (in minutes).\nStandardBias: added to Bias while standard time is active, usually 0.\nDaylightBias: added to Bias while daylight saving time is active.\n\nWindows defines UTC = local time + Bias + StandardBias or DaylightBias. Rearranging it gives you the local timestamp. For time zones ahead of UTC, e.g. Germany, the bias is negative.\n\nThe bias values are REG_DWORD, but they hold signed numbers. regedit shows -60 as 0xffffffc4 (4294967236). A value close to 0xffffffff is a small negative number: 0xffffffff is -1, 0xffffffc4 is -60.\n\nThe same key also contains ActiveTimeBias. It holds the offset that was active when the system last ran, which is not necessarily the one at the time of an older event. It shouldn't be relied on to convert past timestamps.",
+		"prompt": "You converted the ShutdownTime value to 2025-10-03 14:32:07 UTC. The suspect claims the laptop was switched off before 16:00 local time.\nUnder ControlSet001\\Control\\TimeZoneInformation you find:\n\nTimeZoneKeyName: W. Europe Standard Time\nBias: 0xffffffc4 (4294967236)\nStandardBias: 0x00000000 (0)\nDaylightBias: 0xffffffc4 (4294967236)\n\nDaylight saving time was active on 2025-10-03.\nWhat did the laptop's clock show at shutdown? Enter it as YYYY-MM-DD HH:MM:SS.",
+		"answer": "2025-10-03 16:32:07",
+		"explanation": "Daylight saving time was active, so the offset is Bias + DaylightBias = -60 + -60 = -120 minutes. Local time = UTC - (-120 minutes) = 14:32:07 + 2 hours = 16:32:07.\nThe laptop shut down at 16:32 local time, which contradicts the suspect's statement. Tools show registry timestamps in UTC, so always check which time zone a time refers to before comparing it with statements or other evidence.",
+		"predictedMistakes": [
+			{
+				"id": "bias_wrong_sign",
+				"answer": "2025-10-03 12:32:07",
+				"hints": [
+					"Rearrange UTC = local time + Bias + DaylightBias step by step. What happens to the sign of Bias and DaylightBias when they move to the other side?",
+					"Moving both values to the other side flips their signs: local time = UTC - Bias - DaylightBias. Both are -60, so you add 120 minutes."
+				]
+			},
+			{
+				"id": "ignored_daylight",
+				"answer": "2025-10-03 15:32:07",
+				"hints": [
+					"Daylight saving time was active on that day. Which value in the formula accounts for it?",
+					"During daylight saving time the formula is UTC = local time + Bias + DaylightBias, so the offset is -60 + -60 = -120 minutes in total."
+				]
+			},
+			{
+				"id": "no_conversion",
+				"answer": "2025-10-03 14:32:07",
+				"hints": [
+					"The converted value is in UTC. The question asks for the laptop's local time.",
+					"Rearrange UTC = local time + Bias + DaylightBias to get the local time, then insert the values from TimeZoneInformation."
+				]
+			}
+		],
+		"generalHints": [
+			"Read Bias and DaylightBias as signed numbers first. 0xffffffc4 is a small negative number.",
+			"0xffffffc4 is -60. Rearrange UTC = local time + Bias + DaylightBias to get the local time and insert both values."
+		]
 	}
 ]
