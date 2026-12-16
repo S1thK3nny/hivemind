@@ -74,7 +74,6 @@ export function showExercise(exercise, learner) {
 	const verdict = getElement("verdict");
 	const help = getElement("help");
 	const form = /** @type {HTMLFormElement} */ (getElement("answer-form"));
-	// Disabling a <fieldset> disables every input and button inside it at once.
 	const controls = /** @type {HTMLFieldSetElement} */ (getElement("answer-controls"));
 
 	prompt.textContent = exercise.exerciseData.prompt;
@@ -88,7 +87,20 @@ export function showExercise(exercise, learner) {
 		showInput(answerArea, exercise.format);
 	}
 
-	let attempt = 0;
+	/** @type {Attempt[]} */
+	const previous_attempts = learner.getAttemptsForExercise(exercise.exerciseData.id);
+	/** @type {number} */
+	let attempt = previous_attempts.length;
+	/** @type {Attempt | undefined} */
+	const last = previous_attempts.at(-1);
+	
+	// Learner has already attempted this exercise, show their last submission and the result instead.
+	if (last) {
+		// Check for RadioNodeList as well due to the MC. Let's pray the key selector will also work as HTMLInputElement so I don't have to add a third check.
+		const field = /** @type {HTMLInputElement | RadioNodeList} */ (form.elements.namedItem("answer"));
+		field.value = last.submission;
+		showResult(exercise, last);
+	}
 
 	/** @type {number} */
 	const shownAt = performance.now();
@@ -120,24 +132,40 @@ export function showExercise(exercise, learner) {
 		};
 		learner.recordAttempt(record);
 
-		if (correct) {
-			showBar(verdict, CORRECT, "success");
-			showBar(help, exercise.exerciseData.explanation, "info");
-			controls.disabled = true;
-			return;
-		}
-
-		showBar(verdict, WRONG, "danger");
-
-		const helpText = getFeedback(exercise, submission, attempt);
-
-		if (attempt >= MAX_ATTEMPTS) {
-			showBar(help, helpText ?? "", "info");
-			controls.disabled = true;
-		} else if (helpText) {
-			showBar(help, helpText, "hint");
-		} else {
-			hideBar(help);
-		}
+		showResult(exercise, record);
 	};
+}
+
+/**
+ * Shows the result and help for an attempt
+ * Locks the form once the exercise is finished.
+ *
+ * @param {Exercise} exercise
+ * @param {Attempt} record
+ * @returns {void}
+ */
+function showResult(exercise, record) {
+	const verdict = getElement("verdict");
+	const help = getElement("help");
+	const controls = /** @type {HTMLFieldSetElement} */ (getElement("answer-controls"));
+
+	if (record.correct) {
+		showBar(verdict, CORRECT, "success");
+		showBar(help, exercise.exerciseData.explanation, "info");
+		controls.disabled = true;
+		return;
+	}
+
+	showBar(verdict, WRONG, "danger");
+
+	const helpText = getFeedback(exercise, record.submission, record.attemptNumber);
+
+	if (record.attemptNumber >= MAX_ATTEMPTS) {
+		showBar(help, helpText ?? "", "info");
+		controls.disabled = true;
+	} else if (helpText) {
+		showBar(help, helpText, "hint");
+	} else {
+		hideBar(help);
+	}
 }

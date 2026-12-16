@@ -103,4 +103,13 @@ export class Learner {
     isMastered(skill, exerciseIds) {
         return this.mastery(skill, exerciseIds) >= MASTERY_THRESHOLD;
     }
+
+    /**
+     * Gets all attempts for a given exercise.
+     * @param {string} exerciseId
+     * @returns {Attempt[]}
+     */
+    getAttemptsForExercise(exerciseId) {
+        return this.state.history.filter(attempt => attempt.exerciseId === exerciseId);
+    }
 }
