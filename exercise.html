@@ -14,15 +14,24 @@
 	<!-- TODO: Needs a proper overhaul. -->
 	<main>
 		<h1>Exercise</h1>
-		<p id="exercise-prompt" class="exercise-prompt"></p>
-		<form id="answer-form">
-			<fieldset id="answer-controls">
-				<div id="answer-area"></div>
-				<button type="submit" id="submit-exercise">Submit</button>
-			</fieldset>
-		</form>
-		<p id="verdict" hidden></p>
-		<p id="help" hidden></p>
+		<section id="reading-step">
+			<p id="reading-text" class="reading-text"></p>
+		</section>
+		<section id="exercise-step" hidden>
+			<p id="exercise-prompt" class="exercise-prompt"></p>
+			<form id="answer-form">
+				<fieldset id="answer-controls">
+					<div id="answer-area"></div>
+					<button type="submit" id="submit-exercise">Submit</button>
+				</fieldset>
+			</form>
+			<p id="verdict" hidden></p>
+			<p id="help" hidden></p>
+		</section>
+		<nav class="step-nav">
+			<button type="button" id="step-back">Back</button>
+			<button type="button" id="next-step">Next</button>
+		</nav>
 	</main>
 </body>
 </html>
