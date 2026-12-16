@@ -103,6 +103,9 @@ export function showExercise(exercise, learner) {
 	}
 
 	/** @type {number} */
+	const timeBefore = last?.timeElapsed ?? 0;
+
+	/** @type {number} */
 	const shownAt = performance.now();
 
 	// onsubmit instead of addEventListener, so a new exercise replaces the old handler instead of adding one.
@@ -128,7 +131,7 @@ export function showExercise(exercise, learner) {
 			correct,
 			mistakeId: correct ? null : (findMistake(exercise, submission)?.id ?? null),
 			attemptNumber: attempt,
-			timeElapsed: Math.round(performance.now() - shownAt),
+			timeElapsed: Math.round(timeBefore + performance.now() - shownAt),
 		};
 		learner.recordAttempt(record);
 
