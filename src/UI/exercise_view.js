@@ -3,9 +3,11 @@ import { Input } from "../ITS/exercises/input.js";
 import { InputFormats } from "../ITS/enums/input_formats.js";
 import { findMistake, getFeedback, MAX_ATTEMPTS } from "../ITS/hints.js";
 import { getElement, showBar, hideBar } from "./dom_helpers.js";
+import { ExerciseType } from "../ITS/enums/exercise_types.js";
 /** @import { Exercise } from "../ITS/exercises/exercise.js" */
 /** @import { Learner, Attempt } from "../ITS/learner/learner.js"; */
 /** @import { InputFormat } from "../ITS/enums/input_formats.js" */
+/** @import { KeySelectDetail } from "./hive_tree.js" */
 
 /** @type {string} */
 const CORRECT = "Correct!";
@@ -21,6 +23,10 @@ const PLACEHOLDER_BY_FORMAT = {
 	[InputFormats.HEX]: "Hex bytes",
 	[InputFormats.DATETIME]: "YYYY-MM-DD HH:MM:SS",
 };
+
+
+const form = /** @type {HTMLFormElement} */ (getElement("answer-form"));
+const controls = /** @type {HTMLFieldSetElement} */ (getElement("answer-controls"));
 
 /**
  * @param {HTMLElement} answerArea
@@ -64,6 +70,38 @@ function showInput(answerArea, format) {
 }
 
 /**
+ * @param {HTMLElement} answerArea
+ * @returns {void}
+ */
+function showRegistryTree(answerArea) {
+	answerArea.replaceChildren();
+
+	const registryTree = getElement("hive-container");
+	registryTree.hidden = false;
+
+	const answer = document.createElement("input");
+	answer.type = "text";
+	answer.className = "answer-input";
+	answer.name = "answer";
+	answer.placeholder = "Pick a key in the tree.";
+	answer.readOnly = true;
+	// Not happy with this for now.
+	// answer.style.pointerEvents = "none";
+
+	answerArea.append(answer);
+}
+
+// Update the answer-input for the registry when selecting a key
+document.addEventListener("key-select", (event) => {
+    if (controls.disabled) return;
+
+    /** @type {KeySelectDetail} */
+    const detail = /** @type {CustomEvent<KeySelectDetail>} */ (event).detail;
+    const answer = /** @type {HTMLInputElement} */ (form.elements.namedItem("answer"));
+    answer.value = detail.path;
+});
+
+/**
  * @param {Exercise} exercise
  * @param {Learner} learner
  * @returns {void}
@@ -73,18 +111,24 @@ export function showExercise(exercise, learner) {
 	const answerArea = getElement("answer-area");
 	const verdict = getElement("verdict");
 	const help = getElement("help");
-	const form = /** @type {HTMLFormElement} */ (getElement("answer-form"));
-	const controls = /** @type {HTMLFieldSetElement} */ (getElement("answer-controls"));
 
 	prompt.textContent = exercise.exerciseData.prompt;
 	hideBar(verdict);
 	hideBar(help);
 	controls.disabled = false;
 
-	if (exercise instanceof MultipleChoice) {
-		showOptions(answerArea, exercise.options);
-	} else if (exercise instanceof Input) {
-		showInput(answerArea, exercise.format);
+	switch (exercise.exerciseData.type) {
+		case ExerciseType.MULTIPLE_CHOICE:
+			showOptions(answerArea, /** @type {MultipleChoice} */ (exercise).options);
+			break;
+		case ExerciseType.INPUT:
+			showInput(answerArea, /** @type {Input} */ (exercise).format);
+			break;
+		case ExerciseType.KEY_SELECTION:
+			showRegistryTree(answerArea);
+			break;
+		default:
+			throw new Error(`${exercise.exerciseData.id}: no answer area for type "${exercise.exerciseData.type}"`);
 	}
 
 	/** @type {Attempt[]} */
@@ -150,7 +194,6 @@ export function showExercise(exercise, learner) {
 function showResult(exercise, record) {
 	const verdict = getElement("verdict");
 	const help = getElement("help");
-	const controls = /** @type {HTMLFieldSetElement} */ (getElement("answer-controls"));
 
 	if (record.correct) {
 		showBar(verdict, CORRECT, "success");

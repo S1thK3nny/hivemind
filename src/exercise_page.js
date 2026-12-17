@@ -8,7 +8,7 @@ import "./UI/value_pane.js";
 
 // TODO: Replace me once we have a proper skill selection page.
 /** @type {Skill} */
-const SKILL = Skill.TIMESTAMPS;
+const SKILL = Skill.REGISTRY_ARTIFACTS;
 
 const exercises = await loadExercises();
 const learner = getLearner();
@@ -22,6 +22,7 @@ const skillExercises = [...exercises.values()].filter(
 const readingStep = getElement("reading-step");
 const exerciseStep = getElement("exercise-step");
 const readingText = getElement("reading-text");
+const registryTree = getElement("hive-container");
 const backButton = /** @type {HTMLButtonElement} */ (getElement("step-back"));
 const nextButton = /** @type {HTMLButtonElement} */ (getElement("next-step"));
 
@@ -46,6 +47,7 @@ function show(index, showingReading) {
 
     readingStep.hidden = !showingReading;
     exerciseStep.hidden = showingReading;
+    registryTree.hidden = true;
 
     if (showingReading) {
         readingText.textContent = exercise.exerciseData.reading;

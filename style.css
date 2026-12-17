@@ -71,6 +71,21 @@ main {
 	border-radius: var(--radius-panel);
 }
 
+main:has(#hive-container:not([hidden])) {
+	display: flex;
+	flex-direction: column;
+	max-width: 50vw;
+	height: 75vh;
+}
+
+#exercise-step:has(#hive-container:not([hidden])),
+#answer-form:has(#hive-container:not([hidden])) {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-height: 0;
+}
+
 h1 {
 	margin: 0 0 4px;
 	font-size: 1.5rem;
@@ -226,12 +241,10 @@ button:disabled {
 
 hive-tree {
 	display: block;
-	max-height: 420px;
+	flex: 2;
+	min-width: 0;
 	overflow: auto;
 	padding: 8px;
-	background: var(--code-bg);
-	border: 1px solid var(--stroke);
-	border-radius: 8px;
 	font-family: var(--font-mono);
 	font-size: 0.875rem;
 }
@@ -309,21 +322,13 @@ hive-tree {
 
 /* Value pane */
 
-.hive-container {
-	display: grid;
-	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-	gap: 12px;
-	height: 420px;
-}
-
 value-pane {
 	display: block;
-	max-height: 420px;
+	flex: 3;
+	min-width: 0;
 	overflow: auto;
 	padding: 8px;
-	background: var(--code-bg);
-	border: 1px solid var(--stroke);
-	border-radius: 8px;
+	border-left: 1px solid var(--stroke);
 	font-family: var(--font-mono);
 	font-size: 0.875rem;
 }
@@ -380,4 +385,20 @@ value-pane {
 
 .values td:last-child {
 	white-space: pre-wrap;
+}
+
+/* Hive container */
+
+.hive-container {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+	margin-bottom: 1rem;
+	background: var(--code-bg);
+	border: 1px solid var(--stroke);
+	border-radius: 8px;
+}
+
+.hive-container[hidden] {
+	display: none;
 }

@@ -1,6 +1,7 @@
 import { MultipleChoice } from "./multiple_choice.js";
 import { ExerciseType } from "../enums/exercise_types.js"
 import { Input } from "./input.js";
+import { KeySelection } from "./key_selection.js";
 /** @import { Exercise, ExerciseData } from "./exercise.js" */
 /** @import { HiveInfo, RegistryKey } from "../hive.js" */
 
@@ -8,6 +9,7 @@ import { Input } from "./input.js";
 const CLASS_BY_TYPE = {
         [ExerciseType.MULTIPLE_CHOICE]: MultipleChoice,
         [ExerciseType.INPUT]: Input,
+        [ExerciseType.KEY_SELECTION]: KeySelection,
         /** TODO: Add all yet to come classes */
 };
 

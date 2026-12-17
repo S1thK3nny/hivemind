@@ -105,5 +105,29 @@
 			"Read Bias and DaylightBias as signed numbers first. 0xffffffc4 is a small negative number.",
 			"0xffffffc4 is -60. Rearrange UTC = local time + Bias + DaylightBias to get the local time and insert both values."
 		]
+	},
+	{
+		"id": "reg_test_select",
+		"type": "key_selection",
+		"skills": ["registry_artifacts"],
+		"requires": [],
+		"reading": "Test",
+		"prompt": "Test",
+		"answer": "SYSTEM\\Select",
+		"explanation": "Test",
+		"predictedMistakes": [
+			{
+				"id": "test_wrong",
+				"answer": "SYSTEM\\ControlSet001",
+				"hints": [
+					"Test",
+					"Test"
+				]
+			}
+		],
+		"generalHints": [
+			"Test",
+			"Test"
+		]
 	}
 ]
