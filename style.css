@@ -443,6 +443,11 @@ value-pane {
 
 .skill-button {
 	display: block;
+	width: 100%;
+	border: none;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
 	margin-top: 0.75rem;
 	padding: 1rem 1.25rem;
 	border-radius: var(--radius-panel);
@@ -451,8 +456,13 @@ value-pane {
 	text-decoration: none;
 }
 
-.skill-button:hover {
+.skill-button:hover:not(:disabled) {
 	filter: brightness(1.15);
+}
+
+.skill-button:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
 }
 
 .skill-button[data-skill="timestamps"] {

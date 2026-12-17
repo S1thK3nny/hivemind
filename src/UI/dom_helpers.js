@@ -1,4 +1,5 @@
 import { Learner, LEARNER_STATE_KEY } from "../ITS/learner/learner.js";
+/** @import { Exercise } from "../ITS/exercises/exercise.js"; */
 
 /**
  * Needs a matching .feedback-<kind> class in style.css
@@ -42,4 +43,19 @@ export function hideBar(bar) {
  */
 export function getLearner() {
 	return new Learner(JSON.parse(localStorage.getItem(LEARNER_STATE_KEY) ?? "null"));
+}
+
+/**
+ * Decides whether or not to lock a skill for a user
+ * @param {Exercise[]} skillExercises
+ * @param {Learner} learner
+ * @param {Map<string, Exercise>} exercises
+ * @returns {boolean}
+ */
+export function lockSkillForUser(skillExercises, learner, exercises) {
+	return skillExercises.some(
+		(exercise) => exercise.exerciseData.requires.some(
+			(skill) => !learner.isMastered(skill, exercises)
+		)
+	);
 }

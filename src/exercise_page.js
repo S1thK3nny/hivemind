@@ -1,23 +1,34 @@
 import { loadExercises } from "./ITS/exercises/json_loader.js";
 import { showExercise } from "./UI/exercise_view.js";
-import { getElement, getLearner } from "./UI/dom_helpers.js";
-import { Skill } from "./ITS/enums/skills.js";
+import { getElement, getLearner, lockSkillForUser } from "./UI/dom_helpers.js";
+import { Skill, skillKey } from "./ITS/enums/skills.js";
 import "./UI/hive_tree.js";
 import "./UI/value_pane.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
 /** @import { HiveTree } from "./UI/hive_tree.js" */
 
-// TODO: Replace me once we have a proper skill selection page.
-/** @type {Skill} */
-const SKILL = Skill.REGISTRY_ARTIFACTS;
+/** @type {string} */
+const selectedKey = skillKey(
+    /** @type {Skill[]} */ (new URLSearchParams(location.search).getAll("skill"))
+);
 
 const exercises = await loadExercises();
 const learner = getLearner();
 
 /** @type {Exercise[]} */
 const skillExercises = [...exercises.values()].filter(
-    (exercise) => exercise.exerciseData.skills.includes(SKILL)
+    (exercise) => skillKey(exercise.exerciseData.skills) === selectedKey
 );
+
+if (lockSkillForUser(skillExercises, learner, exercises)) {
+    location.replace("skills.html");
+    alert("You have not mastered all the required skills yet!");
+}
+
+if (skillExercises.length === 0) {
+    location.replace("skills.html");
+    throw new Error(`No exercises for skills "${selectedKey}"`);
+}
 
 const readingStep = getElement("reading-step");
 const exerciseStep = getElement("exercise-step");
@@ -64,8 +75,9 @@ function show(index, showingReading) {
     /** @type {boolean} */
     const isLastExercise = index === skillExercises.length - 1 && !showingReading;
     
-    backButton.disabled = isFirstReading;
     nextButton.disabled = isLastExercise;
+
+    backButton.textContent = isFirstReading ? "Back to menu" : "Back";
     
     // TODO: Start skill overview, check if all exercises are done. "Are you sure" Modal maybe.
     nextButton.textContent = isLastExercise ? "Finish" : "Next";
@@ -77,6 +89,10 @@ nextButton.addEventListener("click", () => {
 });
 
 backButton.addEventListener("click", () => {
+    if (currentReading && currentIndex === 0) {
+        location.href = "skills.html";
+        return;
+    }
     if (currentReading) show(currentIndex - 1, false);
     else show(currentIndex, true);
 });

@@ -1,5 +1,5 @@
 import { loadExercises } from "./ITS/exercises/json_loader.js";
-import { getElement, getLearner } from "./UI/dom_helpers.js";
+import { getElement, getLearner, lockSkillForUser } from "./UI/dom_helpers.js";
 import { skillKey, SkillLabel, Skill } from "./ITS/enums/skills.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
 
@@ -20,9 +20,12 @@ for (const exercise of exercises.values()) {
 const main = getElement("main");
 
 // Create buttons per skill
-for (const skill of exercisesBySkills.keys()) {
-	const button = document.createElement("a");
-	button.href = "exercise.html?skill=" + skill.replaceAll(",", "&skill=");
+for (const [skill, group] of exercisesBySkills) {
+	const button = document.createElement("button");
+	button.disabled = lockSkillForUser(group, learner, exercises);
+	button.addEventListener("click", () => {
+		location.href = "exercise.html?skill=" + skill.replaceAll(",", "&skill=");
+	});
 	button.className = "skill-button";
     button.dataset.skill = skill;
     button.textContent = skill.split(",").map((item) => SkillLabel[/** @type {Skill} */ (item)]).join(" + ");
