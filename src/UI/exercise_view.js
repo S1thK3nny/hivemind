@@ -160,6 +160,10 @@ export function showExercise(exercise, learner) {
 		// Check for RadioNodeList as well due to the MC. Let's pray the key selector will also work as HTMLInputElement so I don't have to add a third check.
 		const field = /** @type {HTMLInputElement | RadioNodeList} */ (form.elements.namedItem("answer"));
 		field.value = last.submission;
+		if (exercise.exerciseData.type === ExerciseType.KEY_SELECTION) {
+			const tree = /** @type {HiveTree} */ (document.querySelector("hive-tree"));
+			tree.selectPath(last.submission);
+		}
 		showResult(exercise, last);
 	}
 

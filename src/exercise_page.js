@@ -5,6 +5,7 @@ import { Skill } from "./ITS/enums/skills.js";
 import "./UI/hive_tree.js";
 import "./UI/value_pane.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
+/** @import { HiveTree } from "./UI/hive_tree.js" */
 
 // TODO: Replace me once we have a proper skill selection page.
 /** @type {Skill} */
@@ -23,6 +24,7 @@ const readingStep = getElement("reading-step");
 const exerciseStep = getElement("exercise-step");
 const readingText = getElement("reading-text");
 const registryTree = getElement("hive-container");
+const hiveTree = /** @type {HiveTree} */ (registryTree.querySelector("hive-tree"));
 const backButton = /** @type {HTMLButtonElement} */ (getElement("step-back"));
 const nextButton = /** @type {HTMLButtonElement} */ (getElement("next-step"));
 
@@ -48,6 +50,9 @@ function show(index, showingReading) {
     readingStep.hidden = !showingReading;
     exerciseStep.hidden = showingReading;
     registryTree.hidden = true;
+
+    hiveTree.clearSelection();
+    hiveTree.collapseAll();
 
     if (showingReading) {
         readingText.textContent = exercise.exerciseData.reading;

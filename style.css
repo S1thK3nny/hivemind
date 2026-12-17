@@ -173,6 +173,7 @@ fieldset:disabled .option {
 
 fieldset:disabled .answer-input {
 	color: var(--muted);
+	opacity: 0.5;
 }
 
 fieldset {

@@ -15,6 +15,10 @@ export class HiveTree extends HTMLElement {
 	/** @type {HTMLButtonElement | null} */
 	#selected = null;
 
+	// Set by selectPath and cleared by clearSelection, so a restore still waiting for its hive knows the learner moved on.
+	/** @type {string | null} */
+	#restoringPath = null;
+
 	/**
 	 * Mount hook.
 	 * @returns {void}  
@@ -37,7 +41,68 @@ export class HiveTree extends HTMLElement {
 		this.#selected?.classList.remove("selected");
 		this.#selected?.removeAttribute("aria-current");
 		this.#selected = null;
+		this.#restoringPath = null;
 		this.dispatchEvent(new CustomEvent("key-unselect", { bubbles: true }));
+	}
+
+	/** @returns {void} */
+	collapseAll() {
+		for (const button of this.querySelectorAll("[aria-expanded='true']")) {
+			button.ariaExpanded = "false";
+		}
+		for (const list of this.querySelectorAll(".tree-children")) {
+			/** @type {HTMLElement} */ (list).hidden = true;
+		}
+		this.scrollTop = 0;
+	}
+
+	/**
+	 * Expands the tree down to the given path and selects that key.
+	 * Clicks its way down, since subkeys only exist once their parent was clicked.
+	 *
+	 * @param {string} path
+	 * @returns {Promise<void>}
+	 */
+	async selectPath(path) {
+		this.#restoringPath = path;
+		const [hiveName, ...names] = path.split("\\");
+
+		/** @type {number} */
+		const hiveIndex = HIVES.findIndex((hive) => hive.name === hiveName);
+		if (hiveIndex === -1) return;
+
+		const tree = /** @type {HTMLUListElement} */ (this.querySelector(".tree"));
+		const hiveItem = /** @type {HTMLLIElement} */ (tree.children[hiveIndex]);
+		const label = /** @type {HTMLButtonElement} */ (hiveItem.querySelector(":scope > .tree-hive"));
+		if (label.ariaExpanded !== "true") label.click();
+
+		// Same promise the click handler waits on, so the hive is built once we get past this.
+		try {
+			await loadHive(HIVES[hiveIndex]);
+		} catch {
+			return;
+		}
+		if (this.#restoringPath !== path) return;
+
+		let item = /** @type {HTMLLIElement} */ (hiveItem.querySelector(":scope > .tree-children > li"));
+		for (const name of names) {
+			const toggle = /** @type {HTMLButtonElement | null} */ (item.querySelector(":scope > .tree-row > .tree-toggle"));
+			if (toggle?.ariaExpanded === "false") toggle.click();
+
+			const childItems = /** @type {HTMLLIElement[]} */ ([...item.querySelectorAll(":scope > .tree-children > li")]);
+			/** @type {HTMLLIElement | undefined} */
+			const child = childItems.find((li) => {
+				const childName = /** @type {HTMLButtonElement | null} */ (li.querySelector(":scope > .tree-row > .tree-name"));
+				return childName?.textContent === name;
+			});
+			
+			if (!child) return;
+			item = child;
+		}
+
+		const nameButton = /** @type {HTMLButtonElement | null} */ (item.querySelector(":scope > .tree-row > .tree-name"));
+		nameButton?.click();
+		nameButton?.scrollIntoView({ block: "nearest" });
 	}
 
 	/**
