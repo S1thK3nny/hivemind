@@ -13,9 +13,26 @@ export class MultipleChoice extends Exercise {
 		super(exerciseData);
 
 		/** @type {string[]} */
-		this.options = exerciseData.options;
+		this.options = this.#shuffle(exerciseData.options);
 
 		this.#validate();
+	}
+
+	/**
+	 * Fisher-Yates shuffle. Why JS doesn't have a built in shuffle is beyond me.
+	 *
+	 * @param {string[]} options
+	 * @returns {string[]}
+	 */
+	#shuffle(options) {
+		const shuffled = [...options];
+
+		for (let i = shuffled.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+		}
+
+		return shuffled;
 	}
 
 	/**

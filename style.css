@@ -476,3 +476,50 @@ value-pane {
 .skill-button[data-skill="registry_artifacts,timestamps"] {
 	background: linear-gradient(90deg, var(--skill-registry_artifacts), var(--skill-timestamps));
 }
+
+/* End of skill overview */
+
+.overview-list {
+	padding-left: 0;
+	list-style: none;
+}
+
+.step-nav[hidden] {
+	display: none;
+}
+
+.overview-row {
+	margin-top: 0.5rem;
+	padding: 0.625rem 0.875rem;
+	background: var(--code-bg);
+	border: 1px solid var(--stroke);
+	border-radius: 0.5rem;
+}
+
+.overview-row[data-status="correct"] {
+	border-color: var(--success);
+	color: var(--success-text);
+}
+
+.overview-row[data-status="incorrect"] {
+	border-color: var(--danger);
+	color: var(--danger-text);
+}
+
+.overview-row[data-status="unfinished"] {
+	border-color: var(--hint);
+	color: var(--hint-text);
+}
+
+.finish-dialog {
+	max-width: 30rem;
+	padding: 1.5rem 2rem;
+	background: var(--panel);
+	border: 1px solid var(--stroke);
+	border-radius: var(--radius-panel);
+	color: var(--text);
+}
+
+.finish-dialog::backdrop {
+	background: rgb(0 0 0 / 0.5);
+}

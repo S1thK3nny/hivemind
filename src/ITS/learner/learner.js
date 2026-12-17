@@ -11,12 +11,12 @@ import { FIRST_HINTED_ATTEMPT } from "../hints.js";
  * @property {boolean} correct
  * @property {string | null} mistakeId
  * @property {number} attemptNumber
- * @property {number} timeElapsed
  */
 
 /**
  * @typedef {Object} LearnerState
  * @property {Attempt[]} history
+ * @property {Record<string, number>} skillTime
  */
 
 
@@ -29,6 +29,8 @@ export class Learner {
     constructor(state = null) {
         /** @type {LearnerState} */
         this.state = state ?? this.freshState();
+        // States saved before skill timing existed have no skillTime yet.
+        this.state.skillTime ??= {};
     }
 
     /** @returns {void} */
@@ -54,7 +56,8 @@ export class Learner {
     /** @returns {LearnerState} */
     freshState() {
         return {
-            history: []
+            history: [],
+            skillTime: {}
         };
     }
 
@@ -102,6 +105,26 @@ export class Learner {
      */
     isMastered(skill, exerciseIds) {
         return this.mastery(skill, exerciseIds) >= MASTERY_THRESHOLD;
+    }
+
+    /**
+     * Adds time spent on a skill (or skill combination).
+     *
+     * @param {string} skillKey
+     * @param {number} milliseconds
+     * @returns {void}
+     */
+    addSkillTime(skillKey, milliseconds) {
+        this.state.skillTime[skillKey] = (this.state.skillTime[skillKey] ?? 0) + milliseconds;
+        this.save();
+    }
+
+    /**
+     * @param {string} skillKey
+     * @returns {number}
+     */
+    getSkillTime(skillKey) {
+        return this.state.skillTime[skillKey] ?? 0;
     }
 
     /**
