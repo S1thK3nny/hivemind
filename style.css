@@ -34,6 +34,10 @@
 	--danger-bg: #3d2223;
 	--danger-text: #ffaaa5;
 
+	/* Skills */
+	--skill-timestamps: #df4516;
+	--skill-registry_artifacts: #1666df;
+
 	/* Progress bar track */
 	--track: #666666;
 	--track-border: #a6a6a6;
@@ -434,4 +438,31 @@ value-pane {
 .clear-answer:disabled {
 	background: var(--code-bg);
 	opacity: 0.5;
+}
+/* Skill selection */
+
+.skill-button {
+	display: block;
+	margin-top: 0.75rem;
+	padding: 1rem 1.25rem;
+	border-radius: var(--radius-panel);
+	color: var(--text);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.skill-button:hover {
+	filter: brightness(1.15);
+}
+
+.skill-button[data-skill="timestamps"] {
+	background: var(--skill-timestamps);
+}
+
+.skill-button[data-skill="registry_artifacts"] {
+	background: var(--skill-registry_artifacts);
+}
+
+.skill-button[data-skill="registry_artifacts,timestamps"] {
+	background: linear-gradient(90deg, var(--skill-registry_artifacts), var(--skill-timestamps));
 }

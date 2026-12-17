@@ -14,10 +14,9 @@ const SKILL = Skill.REGISTRY_ARTIFACTS;
 const exercises = await loadExercises();
 const learner = getLearner();
 
-// Non empty requires are left out.
 /** @type {Exercise[]} */
 const skillExercises = [...exercises.values()].filter(
-    (exercise) => exercise.exerciseData.skills.includes(SKILL) && exercise.exerciseData.requires.length === 0
+    (exercise) => exercise.exerciseData.skills.includes(SKILL)
 );
 
 const readingStep = getElement("reading-step");
@@ -67,6 +66,9 @@ function show(index, showingReading) {
     
     backButton.disabled = isFirstReading;
     nextButton.disabled = isLastExercise;
+    
+    // TODO: Start skill overview, check if all exercises are done. "Are you sure" Modal maybe.
+    nextButton.textContent = isLastExercise ? "Finish" : "Next";
 }
 
 nextButton.addEventListener("click", () => {

@@ -218,5 +218,38 @@
 			"The active control set of the SYSTEM hive records USB storage devices under Enum.",
 			"Open Enum\\USBSTOR, then the key of the sticks model, and look for a subkey named after its serial number."
 		]
+	},
+	{
+		"id": "test",
+		"type": "multiple_choice",
+		"skills": ["timestamps", "registry_artifacts"],
+		"requires": ["timestamps", "registry_artifacts"],
+		"reading": "test",
+		"prompt": "test",
+		"options": ["Unix timestamp", "FILETIME", "SYSTEMTIME"],
+		"answer": "FILETIME",
+		"explanation": "test",
+		"predictedMistakes": [
+			{
+				"id": "chose_unix",
+				"answer": "Unix timestamp",
+				"hints": [
+					"test",
+					"test"
+				]
+			},
+			{
+				"id": "chose_systemtime",
+				"answer": "SYSTEMTIME",
+				"hints": [
+					"test",
+					"test"
+				]
+			}
+		],
+		"generalHints": [
+			"test",
+			"test"
+		]
 	}
 ]
