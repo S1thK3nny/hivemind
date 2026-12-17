@@ -3,6 +3,7 @@ import { showExercise } from "./UI/exercise_view.js";
 import { getElement, getLearner } from "./UI/dom_helpers.js";
 import { Skill } from "./ITS/enums/skills.js";
 import "./UI/hive_tree.js";
+import "./UI/value_pane.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
 
 // TODO: Replace me once we have a proper skill selection page.
