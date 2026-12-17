@@ -2,6 +2,7 @@ import { MultipleChoice } from "./multiple_choice.js";
 import { ExerciseType } from "../enums/exercise_types.js"
 import { Input } from "./input.js";
 /** @import { Exercise, ExerciseData } from "./exercise.js" */
+/** @import { HiveInfo, RegistryKey } from "../hive.js" */
 
 /** @type {Partial<Record<ExerciseType, typeof Exercise>>} */
 const CLASS_BY_TYPE = {
@@ -10,6 +11,7 @@ const CLASS_BY_TYPE = {
         /** TODO: Add all yet to come classes */
 };
 
+/** @type {string} */
 const JSON_PATH = "src/data/exercises.json";
 
 /** @return {Promise<Map<string, Exercise>>} */
@@ -30,4 +32,35 @@ export async function loadExercises() {
         exercises.set(exercise.id, new ExerciseClass(exercise));
     });
     return exercises;
+}
+
+/** @type {Map<string, Promise<RegistryKey>>} */
+const hiveCache = new Map();
+
+/**
+ * Fetches a hive if needed or lazy loads it.
+ *
+ * @param {HiveInfo} hive
+ * @returns {Promise<RegistryKey>}
+ */
+export function loadHive(hive) {
+    /** @type {Promise<RegistryKey> | undefined} */
+    let promise = hiveCache.get(hive.name);
+    if (!promise) {
+        promise = fetchHive(hive);
+        hiveCache.set(hive.name, promise);
+        promise.catch(() => hiveCache.delete(hive.name));
+    }
+    return promise;
+}
+
+/**
+ * @param {HiveInfo} hive
+ * @returns {Promise<RegistryKey>}
+ * @throws {Error}
+ */
+async function fetchHive(hive) {
+    const response = await fetch(hive.file);
+    if (!response.ok) throw new Error(`Failed to load ${hive.file}: ${response.status} ${response.statusText}`);
+    return response.json();
 }
