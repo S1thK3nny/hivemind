@@ -7,7 +7,7 @@ import { ExerciseType } from "../ITS/enums/exercise_types.js";
 /** @import { Exercise } from "../ITS/exercises/exercise.js" */
 /** @import { Learner, Attempt } from "../ITS/learner/learner.js"; */
 /** @import { InputFormat } from "../ITS/enums/input_formats.js" */
-/** @import { KeySelectDetail } from "./hive_tree.js" */
+/** @import { KeySelectDetail, HiveTree } from "./hive_tree.js" */
 
 /** @type {string} */
 const CORRECT = "Correct!";
@@ -88,7 +88,24 @@ function showRegistryTree(answerArea) {
 	// Not happy with this for now.
 	// answer.style.pointerEvents = "none";
 
-	answerArea.append(answer);
+	const tree = /** @type {HiveTree} */ (registryTree.querySelector("hive-tree"));
+	tree.clearSelection();
+
+	const clear = document.createElement("button");
+	clear.type = "button";
+	clear.className = "clear-answer";
+	clear.textContent = "X";
+	clear.ariaLabel = "Clear the picked key";
+	clear.addEventListener("click", () => {
+		answer.value = "";
+		tree.clearSelection();
+	});
+
+	const row = document.createElement("div");
+	row.className = "answer-row";
+	row.append(answer, clear);
+
+	answerArea.append(row);
 }
 
 // Update the answer-input for the registry when selecting a key

@@ -402,3 +402,32 @@ value-pane {
 .hive-container[hidden] {
 	display: none;
 }
+
+/* Key answer row */
+
+.answer-row {
+	display: flex;
+	gap: 8px;
+}
+
+.clear-answer {
+	flex: none;
+	margin: 0;
+	padding: 0 14px;
+	background: var(--code-bg);
+	border: 1px solid var(--stroke);
+	border-radius: 8px;
+	color: var(--muted);
+	font-weight: 400;
+}
+
+.clear-answer:hover:enabled {
+	background: var(--danger-bg);
+	border-color: var(--danger);
+	color: var(--danger-text);
+}
+
+.clear-answer:disabled {
+	background: var(--code-bg);
+	opacity: 0.5;
+}

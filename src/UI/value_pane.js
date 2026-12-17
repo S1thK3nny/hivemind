@@ -5,6 +5,9 @@
 /** @type {number} */
 const MAX_SHOWN_BYTES = 2048;
 
+/** @type {string} */
+const SELECT_KEY = "Select a key to see its values."
+
 /**
  * Lets learners read the evidence stored in a key's values
  */
@@ -12,14 +15,16 @@ export class ValuePane extends HTMLElement {
 	/** @returns {void} */
 	connectedCallback() {
 		document.addEventListener("key-select", this.#onKeySelect);
+		document.addEventListener("key-unselect", this.#onKeyUnselect)
 		if (this.childElementCount > 0) return;
 
-		this.append(this.#createTable([this.#createMessage("Select a key to see its values.")]));
+		this.append(this.#createTable([this.#createMessage(SELECT_KEY)]));
 	}
 
 	/** @returns {void} */
 	disconnectedCallback() {
 		document.removeEventListener("key-select", this.#onKeySelect);
+		document.removeEventListener("key-unselect", this.#onKeyUnselect)
 	}
 
 	/**
@@ -33,6 +38,12 @@ export class ValuePane extends HTMLElement {
 		const detail = /** @type {CustomEvent<KeySelectDetail>} */ (event).detail;
 		this.#showKey(detail.key, detail.path);
 	};
+
+	/** @returns {void} */
+	#onKeyUnselect = () => {
+		this.scrollTop = 0;
+        this.replaceChildren(this.#createTable([this.#createMessage(SELECT_KEY)]));
+	}
 
 	/**
 	 * @param {RegistryKey} key

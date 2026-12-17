@@ -32,6 +32,14 @@ export class HiveTree extends HTMLElement {
 		this.append(list);
 	}
 
+	/** @returns {void} */
+	clearSelection() {
+		this.#selected?.classList.remove("selected");
+		this.#selected?.removeAttribute("aria-current");
+		this.#selected = null;
+		this.dispatchEvent(new CustomEvent("key-unselect", { bubbles: true }));
+	}
+
 	/**
 	 * @param {HiveInfo} hive
 	 * @returns {HTMLLIElement}

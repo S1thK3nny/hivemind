@@ -129,5 +129,29 @@
 			"Test",
 			"Test"
 		]
+	},
+	{
+		"id": "reg_test_select2",
+		"type": "key_selection",
+		"skills": ["registry_artifacts"],
+		"requires": [],
+		"reading": "Test",
+		"prompt": "Test",
+		"answer": "SYSTEM\\Select",
+		"explanation": "Test",
+		"predictedMistakes": [
+			{
+				"id": "test_wrong",
+				"answer": "SYSTEM\\ControlSet001",
+				"hints": [
+					"Test",
+					"Test"
+				]
+			}
+		],
+		"generalHints": [
+			"Test",
+			"Test"
+		]
 	}
 ]
