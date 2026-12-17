@@ -4,7 +4,7 @@ import { InputFormats } from "../ITS/enums/input_formats.js";
 import { findMistake, getFeedback, MAX_ATTEMPTS } from "../ITS/hints.js";
 import { getElement, showBar, hideBar } from "./dom_helpers.js";
 import { ExerciseType } from "../ITS/enums/exercise_types.js";
-/** @import { Exercise } from "../ITS/exercises/exercise.js" */
+/** @import { Exercise, ExerciseData } from "../ITS/exercises/exercise.js" */
 /** @import { Learner, Attempt } from "../ITS/learner/learner.js"; */
 /** @import { InputFormat } from "../ITS/enums/input_formats.js" */
 /** @import { KeySelectDetail, HiveTree } from "./hive_tree.js" */
@@ -129,12 +129,15 @@ export function showExercise(exercise, learner) {
 	const verdict = getElement("verdict");
 	const help = getElement("help");
 
-	prompt.textContent = exercise.exerciseData.prompt;
+	/** @type {ExerciseData} */
+	const data = exercise.exerciseData
+	
+	prompt.textContent = data.prompt;
 	hideBar(verdict);
 	hideBar(help);
 	controls.disabled = false;
 
-	switch (exercise.exerciseData.type) {
+	switch (data.type) {
 		case ExerciseType.MULTIPLE_CHOICE:
 			showOptions(answerArea, /** @type {MultipleChoice} */ (exercise).options);
 			break;
@@ -145,11 +148,11 @@ export function showExercise(exercise, learner) {
 			showRegistryTree(answerArea);
 			break;
 		default:
-			throw new Error(`${exercise.exerciseData.id}: no answer area for type "${exercise.exerciseData.type}"`);
+			throw new Error(`${data.id}: no answer area for type "${data.type}"`);
 	}
 
 	/** @type {Attempt[]} */
-	const previous_attempts = learner.getAttemptsForExercise(exercise.exerciseData.id);
+	const previous_attempts = learner.getAttemptsForExercise(data.id);
 	/** @type {number} */
 	let attempt = previous_attempts.length;
 	/** @type {Attempt | undefined} */
@@ -160,7 +163,7 @@ export function showExercise(exercise, learner) {
 		// Check for RadioNodeList as well due to the MC. Let's pray the key selector will also work as HTMLInputElement so I don't have to add a third check.
 		const field = /** @type {HTMLInputElement | RadioNodeList} */ (form.elements.namedItem("answer"));
 		field.value = last.submission;
-		if (exercise.exerciseData.type === ExerciseType.KEY_SELECTION) {
+		if (data.type === ExerciseType.KEY_SELECTION) {
 			const tree = /** @type {HiveTree} */ (document.querySelector("hive-tree"));
 			tree.selectPath(last.submission);
 		}
@@ -178,7 +181,9 @@ export function showExercise(exercise, learner) {
 		event.preventDefault();
 
 		const submission = /** @type {string | null} */ (new FormData(form).get("answer"));
-		if (submission === null || submission.trim() === "") {
+		/** @type {boolean} */
+		const expectsEmpty = [data.answer, ...data.predictedMistakes.map((mistake) => mistake.answer)].includes("");
+		if (submission === null || (submission.trim() === "" && !expectsEmpty)) {
 			showBar(verdict, NO_ANSWER, "hint");
 			hideBar(help);
 			return;
@@ -191,7 +196,7 @@ export function showExercise(exercise, learner) {
 
 		/** @type {Attempt} */
 		const record = {
-			exerciseId: exercise.exerciseData.id,
+			exerciseId: data.id,
 			submission,
 			correct,
 			mistakeId: correct ? null : (findMistake(exercise, submission)?.id ?? null),

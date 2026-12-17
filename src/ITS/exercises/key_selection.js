@@ -33,6 +33,7 @@ export class KeySelection extends Exercise {
         // This tops Java streams, 10/10.
         const starts_with_hive = [data.answer].concat(data.predictedMistakes.map((mistake) => mistake.answer))
         starts_with_hive.forEach(answer => {
+            if (answer === "") return; // Submitted without a key.
             if(!HIVES.some(hive => this.normalize(answer).startsWith(this.normalize(hive.name) + "\\"))) {
                 throw new Error(`${data.id}: ${answer} does not start with a hive!`);
             }

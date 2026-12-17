@@ -41,7 +41,7 @@
 		"reading": "A byte is written as two hexadecimal digits, so 8 bytes are written as 16 digits. A number that takes up several bytes can be stored in two different orders: In big endian, the most significant byte is stored first, the same way we write numbers. In little endian, the least significant byte is stored first, the one with the smallest place value, like the last digit of a decimal number.\n\nWindows stores its timestamps in little endian. The 4 byte number 12 34 56 78 is stored as 78 56 34 12.\n\nBefore you can convert a stored value into a date, you have to put its bytes back in reading order. Reverse the order of the bytes, but keep the two digits of each byte together.",
 		"prompt": "You identified the ShutdownTime value 80 0D A6 7E 72 34 DC 01 as a FILETIME. Before converting it into a date, you need the 64bit number it stores.\nWrite its 8 bytes in reading order, most significant byte first.",
 		"answer": "01 DC 34 72 7E A6 0D 80",
-		"explanation": "FILETIME is stored in little endian, so the least significant byte 80 comes first and the most significant byte 01 comes last. Reversing the order of the bytes whilekeeping the two digits in each byte gives the number 134039755270000000 in decimal.\nA FILETIME from recent years starts with 01 D in reading order, which can help as a quick sanity check.",
+		"explanation": "FILETIME is stored in little endian, so the least significant byte 80 comes first and the most significant byte 01 comes last. Reversing the order of the bytes while keeping the two digits in each byte gives the number 134039755270000000 in decimal.\nA FILETIME from recent years starts with 01 D in reading order, which can help as a quick sanity check.",
 		"predictedMistakes": [
 			{
 				"id": "not_reversed",
@@ -107,51 +107,116 @@
 		]
 	},
 	{
-		"id": "reg_test_select",
-		"type": "key_selection",
+		"id": "reg_which_hive",
+		"type": "multiple_choice",
 		"skills": ["registry_artifacts"],
 		"requires": [],
-		"reading": "Test",
-		"prompt": "Test",
-		"answer": "SYSTEM\\Select",
-		"explanation": "Test",
+		"reading": "The registry is not one big database. It is split into hives and each hive is stored in its own file. On a running system, regedit shows them under root keys like HKEY_LOCAL_MACHINE. On a seized disk there is no running Windows, so you open the hive files directly:\n\nSYSTEM (C:\\Windows\\System32\\config\\SYSTEM): the configuration Windows needs to boot, including drivers and services.\n\nSOFTWARE (C:\\Windows\\System32\\config\\SOFTWARE): installed programs and system-wide settings.\n\nNTUSER.DAT (C:\\Users\\<name>\\NTUSER.DAT): one per user account. It records what that user did, like the programs they started and the files they opened.\n\nNot everything regedit shows comes from a file. HKEY_LOCAL_MACHINE\\HARDWARE is built from scratch every time Windows starts and is lost when it shuts down, so it never shows up in an offline analysis.",
+		"prompt": "During a raid on the home of the laptop owner, the team found a USB stick containing stolen company documents. They want to know whether the stick was ever connected to the laptop. You have copies of the laptop's hive files.\n\nWhich hive records the USB storage devices that were connected to the laptop?",
+		"options": ["SYSTEM", "SOFTWARE", "NTUSER.DAT", "HARDWARE"],
+		"answer": "SYSTEM",
+		"explanation": "Windows registers every device it detects in the SYSTEM hive, under Enum in the control set. USB storage devices have their own branch there, USBSTOR, with one key per model and one subkey per serial number. The serial number is what links a seized stick to this laptop.\n\nSOFTWARE and NTUSER.DAT can hold side traces of a drive, like its volume label, but the record of the device itself is in SYSTEM.\n\nHARDWARE is never written to disk, but instead rebuilt in memory each time the machine boots, so it won't be in a disk image.",
 		"predictedMistakes": [
 			{
-				"id": "test_wrong",
-				"answer": "SYSTEM\\ControlSet001",
+				"id": "chose_ntuser",
+				"answer": "NTUSER.DAT",
 				"hints": [
-					"Test",
-					"Test"
+					"NTUSER.DAT belongs to a single user account. Does a device belong to just one user or to the entire computer?",
+					"NTUSER.DAT may show that a user has opened a drive, but not which device was used. Information about the device itself, including its serial number, is stored in the system configuration."
+				]
+			},
+			{
+				"id": "chose_software",
+				"answer": "SOFTWARE",
+				"hints": [
+					"SOFTWARE holds installed programs and their settings. A different part of Windows is responsible for detecting new hardware.",
+					"Windows registers all detected devices in the same hive as its drivers and services."
+				]
+			},
+			{
+				"id": "chose_hardware",
+				"answer": "HARDWARE",
+				"hints": [
+					"Think about what you actually have: copies of the hive files from the laptops disk. Which of these options is not stored in a file?",
+					"HARDWARE is built at every boot and never written to disk, so it is not part of your evidence. Choose a hive that is stored in a file."
 				]
 			}
 		],
 		"generalHints": [
-			"Test",
-			"Test"
+			"Think about which part of Windows detects new hardware and loads drivers for it.",
+			"Devices, drivers and services are all part of the system configuration. Which hive stores it?"
 		]
 	},
 	{
-		"id": "reg_test_select2",
+		"id": "reg_active_controlset",
 		"type": "key_selection",
 		"skills": ["registry_artifacts"],
 		"requires": [],
-		"reading": "Test",
-		"prompt": "Test",
+		"reading": "On a running Windows system, regedit shows the system configuration under HKEY_LOCAL_MACHINE\\SYSTEM\\CurrentControlSet. That works on a running system, but not in the hive file itself. Windows keeps its configuration in numbered control sets, ControlSet001, ControlSet002, etc. It only creates CurrentControlSet at boot as a link to the set it is using. When you open the SYSTEM hive offline however, that link is gone. You have to find out yourself which set was in use.\n\nWindows records which set it used in a separate key directly under the root of the SYSTEM hive, in these values:\n\nCurrent: the number of the control set that was in use.\nDefault: the control set Windows will use at the next boot.\nLastKnownGood: the control set of the last boot that worked.\nFailed: a control set that failed to boot, 0 if there is none.\n\nCurrent = 1 means ControlSet001, Current = 2 means ControlSet002. Older Windows versions often kept two or more control sets, while Windows 10 and 11 systems often have only ControlSet001. It is wise to check these values either way, as they are the record of which control set was active.",
+		"prompt": "Use the registry browser to find the key that proves which control set was active on the laptop, select it and submit it.",
 		"answer": "SYSTEM\\Select",
-		"explanation": "Test",
+		"explanation": "Select\\Current is 1, so ControlSet001 was the active control set, and the USB devices are listed under ControlSet001\\Enum\\USBSTOR. Even when there is only one control set, Select lets you state in your report which set was active instead of assuming it.",
 		"predictedMistakes": [
 			{
-				"id": "test_wrong",
+				"id": "chose_controlset",
 				"answer": "SYSTEM\\ControlSet001",
 				"hints": [
-					"Test",
-					"Test"
+					"Assuming that the only control set there was the active one is quite a leap of faith. Which key would actually prove this though?",
+					"Windows stores the number of the active control set in a value called Current. Look for this value directly under the SYSTEM key."
 				]
 			}
 		],
 		"generalHints": [
-			"Test",
-			"Test"
+			"CurrentControlSet is created at boot. The information used to build it must be stored somewhere in the hive.",
+			"Take a look at the keys directly under SYSTEM. One of them stores control set numbers in values like Current and Default."
+		]
+	},
+	{
+		"id": "reg_link_stick",
+		"type": "key_selection",
+		"skills": ["registry_artifacts"],
+		"requires": [],
+		"reading": "Windows keeps a record of every USB storage device it has detected. It is stored in the SYSTEM hive, under Enum\\USBSTOR in the control set. The record has two levels:\n\nDevice key: one per model, named Disk&Ven_<vendor>&Prod_<product>&Rev_<revision>. Every stick of the same model shares this key.\n\nInstance key: one per physical device, directly below its device key. It is named after the serial number the device reports, followed by &0.\n\nThe serial number is what tells two sticks of the same model apart. If the second character of the instance key is &, the device reported no serial number and Windows generated an ID instead. Such an ID can't be matched to a physical stick.\n\nThe instance key also has a Properties subkey that stores when the device was first installed and when it was last connected and removed.",
+		"prompt": "Thanks to your efforts, we know which control set was active on the laptop. Now find out whether the USB stick found during the raid was ever connected to it.\n\nEvidence from the stick: SanDisk Cruzer Fit, serial number 4C530012450531101593\n\nIf the laptop has a record of the stick, select its USBSTOR key and submit it. If there is nothing to find, submit without selecting a key.",
+		"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012450531101593&0",
+		"explanation": "The instance key 4C530012450531101593&0 matches the serial number read from the stick, so the stick was connected to the laptop. The other two instance keys are different sticks of the same model: same vendor and product, but different serial numbers.\n\nA matching serial number is strong evidence, but not absolute proof. Some devices report serial numbers that aren't unique, so a report should state that the serial numbers match rather than that it is proven to be the same stick.",
+		"predictedMistakes": [
+			{
+				"id": "chose_model_key",
+				"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01",
+				"hints": [
+					"This key matches the sticks vendor and product, but every SanDisk Cruzer Fit ever connected shares it. What sets this exact stick apart?",
+					"Open the model key and compare the names of its subkeys with the serial number from the stick."
+				]
+			},
+			{
+				"id": "chose_decoy_serial_2000",
+				"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012230531102000&0",
+				"hints": [
+					"This is a stick of the same model. Does its serial number really match the one from the evidence?",
+					"Compare the serial numbers character by character. They start the same, but differ slightly."
+				]
+			},
+			{
+				"id": "chose_decoy_serial_6501",
+				"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012550531106501&0",
+				"hints": [
+					"This is a stick of the same model. Does its serial number really match the one from the evidence?",
+					"Compare the serial numbers character by character. They start the same, but differ slightly."
+				]
+			},
+			{
+				"id": "chose_none",
+				"answer": "",
+				"hints": [
+					"Submitting nothing means the laptop has no record of this stick. Have you checked all the USB storage devices that the laptop has stored?",
+					"The laptop does have a record of this stick. Find the key of its model first, then look at what is stored below it."
+				]
+			}
+		],
+		"generalHints": [
+			"The active control set of the SYSTEM hive records USB storage devices under Enum.",
+			"Open Enum\\USBSTOR, then the key of the sticks model, and look for a subkey named after its serial number."
 		]
 	}
 ]
