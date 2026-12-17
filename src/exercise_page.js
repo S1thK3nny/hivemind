@@ -4,13 +4,12 @@ import { getElement, getLearner, lockSkillForUser } from "./UI/dom_helpers.js";
 import { SkillTimer, formatTime } from "./UI/skill_timer.js";
 import { Skill, SkillLabel, skillKey } from "./ITS/enums/skills.js";
 import { MASTERY_THRESHOLD } from "./ITS/learner/pfa.js";
-import { MAX_ATTEMPTS } from "./ITS/hints.js";
 import { ExerciseStatus, ExerciseStatusLabel } from "./ITS/enums/exercise_status.js";
+import { createProgressBar, updateProgressBar } from "./UI/progress_bar.js";
 import "./UI/hive_tree.js";
 import "./UI/value_pane.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
 /** @import { HiveTree } from "./UI/hive_tree.js" */
-/** @import { Attempt } from "./ITS/learner/learner.js" */
 
 /** @type {string} */
 const selectedKey = skillKey(
@@ -48,6 +47,10 @@ const overviewList = getElement("overview-list");
 const overviewTime = getElement("overview-time");
 const overviewMastery = getElement("overview-mastery");
 const finishDialog = /** @type {HTMLDialogElement} */ (getElement("finish-dialog"));
+
+const progressBar = createProgressBar(selectedKey);
+getElement("page-title").after(progressBar);
+updateProgressBar(progressBar, skillExercises, learner);
 
 /** @type {number} */
 let currentIndex = 0;
@@ -94,22 +97,6 @@ function show(index, showingReading) {
 }
 
 /**
- * Derives an exercises status from the learners attempts.
- *
- * @param {Exercise} exercise
- * @returns {ExerciseStatus}
- */
-function getStatus(exercise) {
-    /** @type {Attempt | undefined} */
-    const last = learner.getAttemptsForExercise(exercise.exerciseData.id).at(-1);
-
-    if (!last) return ExerciseStatus.UNANSWERED;
-    if (last.correct) return ExerciseStatus.CORRECT;
-    if (last.attemptNumber >= MAX_ATTEMPTS) return ExerciseStatus.INCORRECT;
-    return ExerciseStatus.UNFINISHED;
-}
-
-/**
  * Shows the end of skill overview with each exercises status, the time spent and the mastery per skill.
  *
  * @returns {void}
@@ -126,7 +113,7 @@ function showOverview() {
     overviewList.replaceChildren();
     skillExercises.forEach((exercise, index) => {
         /** @type {ExerciseStatus} */
-        const status = getStatus(exercise);
+        const status = learner.getStatus(exercise);
 
         const row = document.createElement("li");
         row.className = "overview-row";
@@ -162,11 +149,15 @@ nextButton.addEventListener("click", () => {
     /** @type {boolean} */
     const allFinished = skillExercises.every((exercise) => {
         /** @type {ExerciseStatus} */
-        const status = getStatus(exercise);
+        const status = learner.getStatus(exercise);
         return status === ExerciseStatus.CORRECT || status === ExerciseStatus.INCORRECT;
     });
     if (allFinished) showOverview();
     else finishDialog.showModal();
+});
+
+document.addEventListener("attempt-recorded", () => {
+    updateProgressBar(progressBar, skillExercises, learner);
 });
 
 finishDialog.addEventListener("close", () => {

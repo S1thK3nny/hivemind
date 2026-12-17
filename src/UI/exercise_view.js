@@ -197,6 +197,8 @@ export function showExercise(exercise, learner) {
 			attemptNumber: attempt,
 		};
 		learner.recordAttempt(record);
+		// Tells the page to update the progress bar, the view doesn't need to know about it.
+		form.dispatchEvent(new CustomEvent("attempt-recorded", { bubbles: true }));
 
 		showResult(exercise, record);
 	};

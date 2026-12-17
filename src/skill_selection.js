@@ -1,6 +1,7 @@
 import { loadExercises } from "./ITS/exercises/json_loader.js";
 import { getElement, getLearner, lockSkillForUser } from "./UI/dom_helpers.js";
 import { skillKey, SkillLabel, Skill } from "./ITS/enums/skills.js";
+import { createProgressBar, updateProgressBar } from "./UI/progress_bar.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
 
 const exercises = await loadExercises();
@@ -29,6 +30,10 @@ for (const [skill, group] of exercisesBySkills) {
 	button.className = "skill-button";
     button.dataset.skill = skill;
     button.textContent = skill.split(",").map((item) => SkillLabel[/** @type {Skill} */ (item)]).join(" + ");
+
+	const progressBar = createProgressBar(skill);
+	updateProgressBar(progressBar, group, learner);
+	button.append(progressBar);
 
 	main.append(button);
 };

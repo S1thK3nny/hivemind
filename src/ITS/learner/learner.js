@@ -2,7 +2,8 @@
 /** @import { Exercise } from "../exercises/exercise"; */
 
 import { MASTERY_THRESHOLD, SUCCESS_WITH_HINTS, updatePFA } from "./pfa.js";
-import { FIRST_HINTED_ATTEMPT } from "../hints.js";
+import { FIRST_HINTED_ATTEMPT, MAX_ATTEMPTS } from "../hints.js";
+import { ExerciseStatus } from "../enums/exercise_status.js";
 
 /**
  * @typedef {Object} Attempt
@@ -134,5 +135,21 @@ export class Learner {
      */
     getAttemptsForExercise(exerciseId) {
         return this.state.history.filter(attempt => attempt.exerciseId === exerciseId);
+    }
+
+    /**
+     * Derives an exercises status from the learners attempts.
+     *
+     * @param {Exercise} exercise
+     * @returns {ExerciseStatus}
+     */
+    getStatus(exercise) {
+        /** @type {Attempt | undefined} */
+        const last = this.getAttemptsForExercise(exercise.exerciseData.id).at(-1);
+
+        if (!last) return ExerciseStatus.UNANSWERED;
+        if (last.correct) return ExerciseStatus.CORRECT;
+        if (last.attemptNumber >= MAX_ATTEMPTS) return ExerciseStatus.INCORRECT;
+        return ExerciseStatus.UNFINISHED;
     }
 }

@@ -477,6 +477,68 @@ value-pane {
 	background: linear-gradient(90deg, var(--skill-registry_artifacts), var(--skill-timestamps));
 }
 
+/* Progress bar */
+
+.progress {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	margin: 0.75rem 0 1rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
+.progress-track {
+	flex: 1;
+	height: 0.625rem;
+	overflow: hidden;
+	background: var(--track);
+	border: 1px solid var(--track-border);
+	border-radius: 999px;
+}
+
+.progress-fill {
+	display: block;
+	width: 0;
+	height: 100%;
+	background: var(--progress-fill, var(--accent));
+	transition: width 0.3s ease;
+}
+
+.progress-label {
+	flex: none;
+	color: var(--muted);
+}
+
+.progress[data-skill="timestamps"] {
+	--progress-fill: var(--skill-timestamps);
+}
+
+.progress[data-skill="registry_artifacts"] {
+	--progress-fill: var(--skill-registry_artifacts);
+}
+
+.progress[data-skill="registry_artifacts,timestamps"] {
+	--progress-fill: linear-gradient(90deg, var(--skill-registry_artifacts), var(--skill-timestamps));
+}
+
+.skill-button .progress {
+	margin: 0.5rem 0 0;
+}
+
+.skill-button .progress-track {
+	background: rgb(0 0 0 / 0.25);
+	border-color: rgb(255 255 255 / 0.5);
+}
+
+.skill-button .progress-fill {
+	background: var(--text);
+}
+
+.skill-button .progress-label {
+	color: var(--text);
+}
+
 /* End of skill overview */
 
 .overview-list {
