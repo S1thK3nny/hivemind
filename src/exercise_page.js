@@ -1,6 +1,7 @@
 import { loadExercises } from "./ITS/exercises/json_loader.js";
 import { showExercise } from "./UI/exercise_view.js";
-import { getElement, getLearner, lockSkillForUser } from "./UI/dom_helpers.js";
+import { getElement, getLearner } from "./UI/dom_helpers.js";
+import { lockSkillForUser, recommendSkill } from "./ITS/tutor.js";
 import { SkillTimer, formatTime } from "./UI/skill_timer.js";
 import { Skill, SkillLabel, skillKey } from "./ITS/enums/skills.js";
 import { MASTERY_THRESHOLD } from "./ITS/learner/pfa.js";
@@ -46,6 +47,7 @@ const overviewStep = getElement("overview-step");
 const overviewList = getElement("overview-list");
 const overviewTime = getElement("overview-time");
 const overviewMastery = getElement("overview-mastery");
+const continueLink = /** @type {HTMLAnchorElement} */ (getElement("continue-skill"));
 const finishDialog = /** @type {HTMLDialogElement} */ (getElement("finish-dialog"));
 
 const progressBar = createProgressBar(selectedKey);
@@ -133,6 +135,15 @@ function showOverview() {
         item.textContent = `${SkillLabel[skill]}: ${Math.round(mastery * 100)}%`
             + (mastery >= MASTERY_THRESHOLD ? " (mastered)" : "");
         overviewMastery.append(item);
+    }
+
+    /** @type {string | null} */
+    const next = recommendSkill(learner, exercises);
+    continueLink.hidden = next === null;
+    if (next !== null) {
+        continueLink.href = "exercise.html?skill=" + next.replaceAll(",", "&skill=");
+        continueLink.textContent = "Continue with "
+            + next.split(",").map((skill) => SkillLabel[/** @type {Skill} */ (skill)]).join(" + ");
     }
 }
 

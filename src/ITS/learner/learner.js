@@ -152,4 +152,17 @@ export class Learner {
         if (last.attemptNumber >= MAX_ATTEMPTS) return ExerciseStatus.INCORRECT;
         return ExerciseStatus.UNFINISHED;
     }
+
+    /**
+     * Returns whether an exercise counts as finished or not for the user.
+     * Keep in mind that failed ones count as finished as well. (It was finished, just, you know, badly.)
+     * 
+     * @param {Exercise} exercise
+     * @returns {boolean}
+     */
+    hasFinished(exercise) {
+        /** @type {ExerciseStatus} */
+        const status = this.getStatus(exercise);
+        return status === ExerciseStatus.CORRECT || status === ExerciseStatus.INCORRECT;
+    }
 }

@@ -539,6 +539,22 @@ value-pane {
 	color: var(--text);
 }
 
+/* Tutor recommendation */
+
+.recommended-badge {
+	margin-left: 0.75rem;
+	padding: 0.125rem 0.625rem;
+	background: rgb(0 0 0 / 0.3);
+	border-radius: 999px;
+	font-size: 0.75rem;
+	font-weight: 600;
+	vertical-align: middle;
+}
+
+.button[hidden] {
+	display: none;
+}
+
 /* End of skill overview */
 
 .overview-list {
