@@ -48,7 +48,6 @@ const overviewList = getElement("overview-list");
 const overviewTime = getElement("overview-time");
 const overviewMastery = getElement("overview-mastery");
 const continueLink = /** @type {HTMLAnchorElement} */ (getElement("continue-skill"));
-const finishDialog = /** @type {HTMLDialogElement} */ (getElement("finish-dialog"));
 
 const progressBar = createProgressBar(selectedKey);
 getElement("page-title").after(progressBar);
@@ -96,6 +95,7 @@ function show(index, showingReading) {
 
     backButton.textContent = isFirstReading ? "Back to menu" : "Back";
     nextButton.textContent = isLastExercise ? "Finish" : "Next";
+    nextButton.disabled = !showingReading && !learner.hasFinished(exercise);
 }
 
 /**
@@ -156,23 +156,12 @@ nextButton.addEventListener("click", () => {
         show(currentIndex + 1, true);
         return;
     }
-
-    /** @type {boolean} */
-    const allFinished = skillExercises.every((exercise) => {
-        /** @type {ExerciseStatus} */
-        const status = learner.getStatus(exercise);
-        return status === ExerciseStatus.CORRECT || status === ExerciseStatus.INCORRECT;
-    });
-    if (allFinished) showOverview();
-    else finishDialog.showModal();
+    showOverview();
 });
 
 document.addEventListener("attempt-recorded", () => {
     updateProgressBar(progressBar, skillExercises, learner);
-});
-
-finishDialog.addEventListener("close", () => {
-    if (finishDialog.returnValue === "finish") showOverview();
+    nextButton.disabled = !currentReading && !learner.hasFinished(skillExercises[currentIndex]);
 });
 
 backButton.addEventListener("click", () => {

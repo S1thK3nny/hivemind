@@ -588,16 +588,3 @@ value-pane {
 	border-color: var(--hint);
 	color: var(--hint-text);
 }
-
-.finish-dialog {
-	max-width: 30rem;
-	padding: 1.5rem 2rem;
-	background: var(--panel);
-	border: 1px solid var(--stroke);
-	border-radius: var(--radius-panel);
-	color: var(--text);
-}
-
-.finish-dialog::backdrop {
-	background: rgb(0 0 0 / 0.5);
-}
