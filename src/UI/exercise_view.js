@@ -18,6 +18,10 @@ const WRONG = "Not correct.";
 /** @type {string} */
 const NO_ANSWER = "Enter or pick an answer first.";
 
+/** @type {HTMLAudioElement} */
+const SUCCESS_SOUND = new Audio("assets/success.mp3");
+SUCCESS_SOUND.volume = 0.5;
+
 /** @type {Partial<Record<InputFormat, string>>} */
 const PLACEHOLDER_BY_FORMAT = {
 	[InputFormats.HEX]: "Hex bytes",
@@ -187,6 +191,11 @@ export function showExercise(exercise, learner) {
 
 		/** @type {boolean} */
 		const correct = exercise.isCorrect(submission);
+
+		if (correct) {
+			SUCCESS_SOUND.currentTime = 0;
+			SUCCESS_SOUND.play();
+		}
 
 		/** @type {Attempt} */
 		const record = {
