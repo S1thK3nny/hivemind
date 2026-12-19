@@ -36,6 +36,16 @@ for (const [skill, group] of groupBySkillKey(exercises)) {
 		button.append(badge);
 	}
 
+	/** @type {Skill[]} */
+	const skills = group[0].exerciseData.skills;
+	// Adds the mastered badge for mastered skills. Completed != Mastered.
+	if (skills.length === 1 && learner.isMastered(skills[0], exercises)) {
+		const masteredBadge = document.createElement("span");
+		masteredBadge.className = "mastered-badge";
+		masteredBadge.textContent = "✓ Mastered";
+		button.append(masteredBadge);
+	}
+
 	const progressBar = createProgressBar(skill);
 	updateProgressBar(progressBar, group, learner);
 	button.append(progressBar);

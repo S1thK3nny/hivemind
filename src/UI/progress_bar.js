@@ -45,7 +45,7 @@ export function updateProgressBar(bar, skillExercises, learner) {
 	const label = /** @type {HTMLElement} */ (bar.querySelector(".progress-label"));
 
 	fill.style.width = `${(finished / skillExercises.length) * 100}%`;
-	label.textContent = `${finished}/${skillExercises.length} finished`;
+	label.textContent = `${finished}/${skillExercises.length} completed`;
 	bar.ariaValueNow = String(finished);
 	bar.ariaValueMax = String(skillExercises.length);
 }

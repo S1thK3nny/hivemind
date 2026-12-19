@@ -76,7 +76,8 @@ export class Learner {
 
         this.state.history.forEach(attempt => {
             const exercise = exerciseIds.get(attempt.exerciseId);
-            if(!exercise || !exercise.exerciseData.skills.includes(skill)) return;
+            // Ignore combined exercises.
+            if(!exercise || exercise.exerciseData.skills.length !== 1 || exercise.exerciseData.skills[0] !== skill) return;
 
             if(!attempt.correct) failures++;
             else if(attempt.correct && attempt.attemptNumber >= FIRST_HINTED_ATTEMPT) successes += SUCCESS_WITH_HINTS;

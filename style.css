@@ -443,7 +443,9 @@ value-pane {
 /* Skill selection */
 
 .skill-button {
-	display: block;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
 	width: 100%;
 	border: none;
 	font: inherit;
@@ -502,7 +504,7 @@ value-pane {
 	display: block;
 	width: 0;
 	height: 100%;
-	background: var(--progress-fill, var(--accent));
+	background: var(--success);
 	transition: width 0.3s ease;
 }
 
@@ -511,19 +513,8 @@ value-pane {
 	color: var(--muted);
 }
 
-.progress[data-skill="timestamps"] {
-	--progress-fill: var(--skill-timestamps);
-}
-
-.progress[data-skill="registry_artifacts"] {
-	--progress-fill: var(--skill-registry_artifacts);
-}
-
-.progress[data-skill="registry_artifacts,timestamps"] {
-	--progress-fill: linear-gradient(90deg, var(--skill-registry_artifacts), var(--skill-timestamps));
-}
-
 .skill-button .progress {
+	flex-basis: 100%;
 	margin: 0.5rem 0 0;
 }
 
@@ -532,17 +523,14 @@ value-pane {
 	border-color: rgb(255 255 255 / 0.5);
 }
 
-.skill-button .progress-fill {
-	background: var(--text);
-}
-
 .skill-button .progress-label {
 	color: var(--text);
 }
 
 /* Tutor recommendation */
 
-.recommended-badge {
+.recommended-badge,
+.mastered-badge {
 	margin-left: 0.75rem;
 	padding: 0.125rem 0.625rem;
 	background: rgb(0 0 0 / 0.3);
@@ -550,6 +538,12 @@ value-pane {
 	font-size: 0.75rem;
 	font-weight: 600;
 	vertical-align: middle;
+}
+
+.mastered-badge {
+	margin-left: auto;
+	background: var(--success-bg);
+	color: var(--success-text);
 }
 
 .button[hidden] {
