@@ -13,6 +13,11 @@ const recommended = recommendSkill(learner, exercises);
 /** @type {HTMLElement} */
 const main = getElement("main");
 
+// Needed to update the progress if the page is cached.
+window.addEventListener("pageshow", (event) => {
+	if (event.persisted) location.reload();
+});
+
 // Create buttons per skill
 for (const [skill, group] of groupBySkillKey(exercises)) {
 	const button = document.createElement("button");

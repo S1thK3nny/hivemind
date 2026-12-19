@@ -7,10 +7,12 @@ import { Skill, SkillLabel, skillKey } from "./ITS/enums/skills.js";
 import { MASTERY_THRESHOLD } from "./ITS/learner/pfa.js";
 import { ExerciseStatus, ExerciseStatusLabel } from "./ITS/enums/exercise_status.js";
 import { createProgressBar, updateProgressBar } from "./UI/progress_bar.js";
+import { OVERVIEW, StepHistory } from "./UI/step_history.js";
 import "./UI/hive_tree.js";
 import "./UI/value_pane.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
 /** @import { HiveTree } from "./UI/hive_tree.js" */
+/** @import { HistoryState } from "./UI/step_history.js" */
 
 /** @type {string} */
 const selectedKey = skillKey(
@@ -62,6 +64,9 @@ let currentReading = true;
 /** @type {SkillTimer} */
 const timer = new SkillTimer(learner, selectedKey);
 
+/** @type {StepHistory} */
+const stepHistory = new StepHistory(restore);
+
 /**
  * Shows the reading or the task of the exercise at the given index.
  *
@@ -78,6 +83,8 @@ function show(index, showingReading) {
     readingStep.hidden = !showingReading;
     exerciseStep.hidden = showingReading;
     registryTree.hidden = true;
+    stepNav.hidden = false;
+    overviewStep.hidden = true;
 
     hiveTree.clearSelection();
     hiveTree.collapseAll();
@@ -150,13 +157,16 @@ function showOverview() {
 nextButton.addEventListener("click", () => {
     if (currentReading) {
         show(currentIndex, false);
+        stepHistory.push({ index: currentIndex, showingReading: false });
         return;
     }
     if (currentIndex < skillExercises.length - 1) {
         show(currentIndex + 1, true);
+        stepHistory.push({ index: currentIndex, showingReading: true });
         return;
     }
     showOverview();
+    stepHistory.push(OVERVIEW);
 });
 
 document.addEventListener("attempt-recorded", () => {
@@ -169,8 +179,16 @@ backButton.addEventListener("click", () => {
         location.href = "skills.html";
         return;
     }
-    if (currentReading) show(currentIndex - 1, false);
-    else show(currentIndex, true);
+    stepHistory.back();
 });
 
-show(0, true);
+/**
+ * @param {HistoryState} state
+ * @returns {void}
+ */
+function restore(state) {
+    if (state === OVERVIEW) showOverview();
+    else show(state.index, state.showingReading);
+}
+
+restore(stepHistory.init());
