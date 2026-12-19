@@ -38,7 +38,8 @@ export function lockSkillForUser(skillExercises, learner, exercises) {
 
 /**
  * Recommends the weakest unmastered skill, then combined skills once they unlock.
- * Skips finished skills.
+ * Skips mastered and finished skills.
+ * Finished but unmastered skills stay recommended, since variants keep coming until they are mastered.
  * @param {Learner} learner
  * @param {Map<string, Exercise>} exercises
  * @returns {string | null} null if all is done.
@@ -53,12 +54,12 @@ export function recommendSkill(learner, exercises) {
 
 	for (const [key, group] of groupBySkillKey(exercises)) {
 		if (lockSkillForUser(group, learner, exercises)) continue;
-		if (group.every((exercise) => learner.hasFinished(exercise))) continue;
 
 		/** @type {Skill[]} */
 		const skills = group[0].exerciseData.skills;
+		// Combined skills are moreso a "test" or an "exam", one and done. (In reality, I don't want the extra effort)
 		if (skills.length > 1) {
-			combined ??= key;
+			if (!group.every((exercise) => learner.hasFinished(exercise))) combined ??= key;
 			continue;
 		}
 
@@ -72,4 +73,36 @@ export function recommendSkill(learner, exercises) {
 		}
 	}
 	return weakest ?? combined;
+}
+
+/**
+ * Decides which exercise gets the next variant, which is the one the learner messed up the most in its newest version.
+ * One at a time instead of all failed ones at once. (No point in grinding the rest once the skill is mastered.)
+ * 
+ * @param {Exercise[]} skillExercises
+ * @param {Learner} learner
+ * @returns {Exercise | null} null if no exercise of the skill has variants.
+ */
+export function pickWorstExercise(skillExercises, learner) {
+	/** @type {Exercise | null} */
+	let worst = null;
+	/** @type {number} */
+	let worstMistakes = -1;
+
+	for (const exercise of skillExercises) {
+		if (!exercise.exerciseData.changes) continue;
+
+		/** @type {string} */
+		const id = exercise.exerciseData.id;
+		/** @type {number} */
+		const mistakes = learner
+			.getAttemptsForExercise(id, learner.getLatestSeed(id))
+			.filter((attempt) => !attempt.correct).length;
+
+		if (mistakes > worstMistakes) {
+			worst = exercise;
+			worstMistakes = mistakes;
+		}
+	}
+	return worst;
 }

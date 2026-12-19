@@ -131,12 +131,21 @@ export class Learner {
 
     /**
      * Gets all attempts for a given exercise.
+     * 
      * @param {string} exerciseId
      * @param {number | null} seed
      * @returns {Attempt[]}
      */
     getAttemptsForExercise(exerciseId, seed) {
         return this.state.history.filter(attempt => attempt.exerciseId === exerciseId && attempt.seed === seed);
+    }
+
+    /**
+     * @param {string} exerciseId
+     * @returns {number | null}
+     */
+    getLatestSeed(exerciseId) {
+        return this.state.history.filter(attempt => attempt.exerciseId === exerciseId).at(-1)?.seed ?? null;
     }
 
     /**
