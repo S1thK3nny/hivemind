@@ -77,11 +77,12 @@ main {
 	border-radius: var(--radius-panel);
 }
 
-main:has(#hive-container:not([hidden])) {
+/* TODO: Major change planned; Replace the card with an app layout, fixed header and footer, only the body scrolls, two columns for registry tasks. This will suffice temporarily. */
+.exercise-frame {
 	display: flex;
 	flex-direction: column;
 	max-width: 70vw;
-	min-height: 75vh;
+	height: 75vh;
 }
 
 #exercise-step:has(#hive-container:not([hidden])),
@@ -136,7 +137,7 @@ ul {
 .step-nav {
 	display: flex;
 	justify-content: space-between;
-	margin-top: 0;
+	margin-top: auto;
 }
 
 .option {
@@ -582,9 +583,4 @@ value-pane {
 .overview-row[data-status="incorrect"] {
 	border-color: var(--danger);
 	color: var(--danger-text);
-}
-
-.overview-row[data-status="unfinished"] {
-	border-color: var(--hint);
-	color: var(--hint-text);
 }
