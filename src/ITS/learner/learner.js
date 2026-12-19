@@ -8,6 +8,7 @@ import { ExerciseStatus } from "../enums/exercise_status.js";
 /**
  * @typedef {Object} Attempt
  * @property {string} exerciseId
+ * @property {number | null} seed
  * @property {string} submission
  * @property {boolean} correct
  * @property {string | null} mistakeId
@@ -131,10 +132,11 @@ export class Learner {
     /**
      * Gets all attempts for a given exercise.
      * @param {string} exerciseId
+     * @param {number | null} seed
      * @returns {Attempt[]}
      */
-    getAttemptsForExercise(exerciseId) {
-        return this.state.history.filter(attempt => attempt.exerciseId === exerciseId);
+    getAttemptsForExercise(exerciseId, seed) {
+        return this.state.history.filter(attempt => attempt.exerciseId === exerciseId && attempt.seed === seed);
     }
 
     /**
@@ -145,7 +147,7 @@ export class Learner {
      */
     getStatus(exercise) {
         /** @type {Attempt | undefined} */
-        const last = this.getAttemptsForExercise(exercise.exerciseData.id).at(-1);
+        const last = this.getAttemptsForExercise(exercise.exerciseData.id, exercise.seed).at(-1);
 
         if (!last) return ExerciseStatus.UNANSWERED;
         if (last.correct) return ExerciseStatus.CORRECT;

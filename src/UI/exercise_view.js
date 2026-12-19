@@ -156,7 +156,7 @@ export function showExercise(exercise, learner) {
 	}
 
 	/** @type {Attempt[]} */
-	const previous_attempts = learner.getAttemptsForExercise(data.id);
+	const previous_attempts = learner.getAttemptsForExercise(data.id, exercise.seed);
 	/** @type {number} */
 	let attempt = previous_attempts.length;
 	/** @type {Attempt | undefined} */
@@ -200,6 +200,7 @@ export function showExercise(exercise, learner) {
 		/** @type {Attempt} */
 		const record = {
 			exerciseId: data.id,
+			seed: exercise.seed,
 			submission,
 			correct,
 			mistakeId: correct ? null : (findMistake(exercise, submission)?.id ?? null),
