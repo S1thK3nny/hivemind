@@ -8,9 +8,10 @@ import { Exercise } from "./exercise.js"
 export class MultipleChoice extends Exercise {
 	/**
 	 * @param {MultipleChoiceExerciseData} exerciseData
+	 * @param {number | null} seed
 	 */
-	constructor(exerciseData) {
-		super(exerciseData);
+	constructor(exerciseData, seed = null) {
+		super(exerciseData, seed);
 
 		/** @type {string[]} */
 		this.options = this.#shuffle(exerciseData.options);

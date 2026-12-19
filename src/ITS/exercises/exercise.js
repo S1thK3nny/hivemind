@@ -1,6 +1,8 @@
 import { Skill } from "../enums/skills.js";
 import { HINT_LEVELS } from "../hints.js";
+import { buildVariant } from "../variants.js";
 /** @import { ExerciseType } from "../enums/exercise_types.js" */
+/** @import { Change } from "../variants.js" */
 
 /**
  * @typedef {Object} PredictedMistake
@@ -21,14 +23,19 @@ import { HINT_LEVELS } from "../hints.js";
  * @property {string} explanation
  * @property {PredictedMistake[]} predictedMistakes
  * @property {string[]} generalHints
+ * @property {Change[]} [changes]
  */
 
 export class Exercise {
 	/**
 	 * @param {ExerciseData} exerciseData
+	 * @param {number | null} seed null creates the base exercise.
 	 */
-	constructor(exerciseData) {
-		this.exerciseData = exerciseData;
+	constructor(exerciseData, seed = null) {
+		/** @type {number | null} */
+		this.seed = seed;
+		/** @type {ExerciseData} */
+		this.exerciseData = buildVariant(exerciseData, seed);
 		this.#validate();
 	}
 

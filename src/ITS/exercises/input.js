@@ -16,9 +16,10 @@ const DATETIME_PATTERN = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/;
 export class Input extends Exercise {
     /**
      * @param {InputExerciseData} exerciseData
+     * @param {number | null} seed
      */
-    constructor(exerciseData) {
-        super(exerciseData);
+    constructor(exerciseData, seed = null) {
+        super(exerciseData, seed);
 
         /** @type {InputFormat} */
 		this.format = exerciseData.format;

@@ -5,9 +5,10 @@ import { HIVES } from "../hive.js";
 export class KeySelection extends Exercise {
 	/**
 	 * @param {ExerciseData} exerciseData
+	 * @param {number | null} seed
 	 */
-	constructor(exerciseData) {
-		super(exerciseData);
+	constructor(exerciseData, seed = null) {
+		super(exerciseData, seed);
 		this.#validate();
 	}
 
