@@ -35,8 +35,21 @@ export class Exercise {
 		/** @type {number | null} */
 		this.seed = seed;
 		/** @type {ExerciseData} */
+		this.template = exerciseData;
+		/** @type {ExerciseData} */
 		this.exerciseData = buildVariant(exerciseData, seed);
 		this.#validate();
+	}
+
+	/**
+	 * Builds another version of this exercise, keeping its subclass.
+	 *
+	 * @param {number | null} seed
+	 * @returns {Exercise}
+	 */
+	withSeed(seed) {
+		const ExerciseClass = /** @type {typeof Exercise} */ (this.constructor);
+		return new ExerciseClass(this.template, seed);
 	}
 
 	/**

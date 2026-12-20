@@ -37,6 +37,14 @@ export class StepHistory {
 		history.pushState(state, "");
 	}
 
+	/**
+	 * @param {HistoryState} state
+	 * @returns {void}
+	 */
+	replace(state) {
+		history.replaceState(state, "");
+	}
+
 	/** @returns {void} */
 	back() {
 		history.back();

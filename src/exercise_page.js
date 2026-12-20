@@ -1,7 +1,7 @@
 import { loadExercises } from "./ITS/exercises/json_loader.js";
 import { showExercise } from "./UI/exercise_view.js";
 import { getElement, getLearner } from "./UI/dom_helpers.js";
-import { lockSkillForUser, recommendSkill } from "./ITS/tutor.js";
+import { lockSkillForUser, pickPracticeExercises, recommendSkill } from "./ITS/tutor.js";
 import { SkillTimer, formatTime } from "./UI/skill_timer.js";
 import { Skill, SkillLabel, skillKey } from "./ITS/enums/skills.js";
 import { MASTERY_THRESHOLD } from "./ITS/learner/pfa.js";
@@ -12,7 +12,7 @@ import "./UI/hive_tree.js";
 import "./UI/value_pane.js";
 /** @import { Exercise } from "./ITS/exercises/exercise.js" */
 /** @import { HiveTree } from "./UI/hive_tree.js" */
-/** @import { HistoryState } from "./UI/step_history.js" */
+/** @import { HistoryState, StepState } from "./UI/step_history.js" */
 
 /** @type {string} */
 const selectedKey = skillKey(
@@ -50,10 +50,17 @@ const overviewList = getElement("overview-list");
 const overviewTime = getElement("overview-time");
 const overviewMastery = getElement("overview-mastery");
 const continueLink = /** @type {HTMLAnchorElement} */ (getElement("continue-skill"));
+const tryAgainLink = /** @type {HTMLAnchorElement} */ (getElement("try-again"));
 
 const progressBar = createProgressBar(selectedKey);
 getElement("page-title").after(progressBar);
 updateProgressBar(progressBar, skillExercises, learner);
+
+/** @type {Exercise[]} */
+const slots = [...skillExercises];
+
+/** @type {number[] | null} */
+let round = null;
 
 /** @type {number} */
 let currentIndex = 0;
@@ -78,7 +85,7 @@ function show(index, showingReading) {
     currentIndex = index;
     currentReading = showingReading;
 
-    const exercise = skillExercises[index];
+    const exercise = slots[index];
 
     readingStep.hidden = !showingReading;
     exerciseStep.hidden = showingReading;
@@ -97,12 +104,44 @@ function show(index, showingReading) {
 
     /** @type {boolean} */
     const isFirstReading = index === 0 && showingReading;
+    /** @type {number} */
+    const lastIndex = round ? round[round.length - 1] : slots.length - 1;
     /** @type {boolean} */
-    const isLastExercise = index === skillExercises.length - 1 && !showingReading;
+    const isLastExercise = index === lastIndex && !showingReading;
 
     backButton.textContent = isFirstReading ? "Back to menu" : "Back";
     nextButton.textContent = isLastExercise ? "Finish" : "Next";
     nextButton.disabled = !showingReading && !learner.hasFinished(exercise);
+}
+
+/**
+ * Decides whether the skill gets a variant.
+ * Only works for a single, unmastered skill.
+ *
+ * @returns {boolean}
+ */
+function wantsVariant() {
+    /** @type {Skill[]} */
+    const skills = skillExercises[0].exerciseData.skills;
+
+    return skills.length === 1
+        && !learner.isMastered(skills[0], exercises)
+        && skillExercises.every((exercise) => learner.hasFinished(exercise));
+}
+
+/**
+ * Starts a practice round with a new variant of every exercise picked for practice.
+ *
+ * @returns {StepState}
+ */
+function startRound() {
+    round = pickPracticeExercises(skillExercises, learner).map(
+        (exercise) => skillExercises.indexOf(exercise)
+    );
+    for (const index of round) {
+        slots[index] = skillExercises[index].withSeed(Math.floor(Math.random() * 2 ** 32));
+    }
+    return { index: round[0], showingReading: false };
 }
 
 /**
@@ -120,7 +159,7 @@ function showOverview() {
     overviewStep.hidden = false;
 
     overviewList.replaceChildren();
-    skillExercises.forEach((exercise, index) => {
+    slots.forEach((exercise, index) => {
         /** @type {ExerciseStatus} */
         const status = learner.getStatus(exercise);
 
@@ -144,9 +183,11 @@ function showOverview() {
         overviewMastery.append(item);
     }
 
+    tryAgainLink.hidden = !wantsVariant();
+
     /** @type {string | null} */
     const next = recommendSkill(learner, exercises);
-    continueLink.hidden = next === null;
+    continueLink.hidden = next === null || !tryAgainLink.hidden;
     if (next !== null) {
         continueLink.href = "exercise.html?skill=" + next.replaceAll(",", "&skill=");
         continueLink.textContent = "Continue with "
@@ -160,7 +201,15 @@ nextButton.addEventListener("click", () => {
         stepHistory.push({ index: currentIndex, showingReading: false });
         return;
     }
-    if (currentIndex < skillExercises.length - 1) {
+    if (round) {
+        /** @type {number} */
+        const position = round.indexOf(currentIndex);
+        if (position < round.length - 1) {
+            show(round[position + 1], false);
+            stepHistory.push({ index: currentIndex, showingReading: false });
+            return;
+        }
+    } else if (currentIndex < slots.length - 1) {
         show(currentIndex + 1, true);
         stepHistory.push({ index: currentIndex, showingReading: true });
         return;
@@ -171,8 +220,12 @@ nextButton.addEventListener("click", () => {
 
 document.addEventListener("attempt-recorded", () => {
     updateProgressBar(progressBar, skillExercises, learner);
-    nextButton.disabled = !currentReading && !learner.hasFinished(skillExercises[currentIndex]);
+    nextButton.disabled = !currentReading && !learner.hasFinished(slots[currentIndex]);
 });
+
+// Without this, Chromium would just reopen the overview instead of starting a new round.
+tryAgainLink.href = location.href;
+tryAgainLink.addEventListener("click", () => history.replaceState(null, ""));
 
 backButton.addEventListener("click", () => {
     if (currentReading && currentIndex === 0) {
@@ -191,4 +244,10 @@ function restore(state) {
     else show(state.index, state.showingReading);
 }
 
-restore(stepHistory.init());
+/** @type {HistoryState} */
+let startState = stepHistory.init();
+if (startState !== OVERVIEW && wantsVariant()) {
+    startState = startRound();
+    stepHistory.replace(startState);
+}
+restore(startState);

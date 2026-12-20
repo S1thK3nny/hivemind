@@ -76,33 +76,22 @@ export function recommendSkill(learner, exercises) {
 }
 
 /**
- * Decides which exercise gets the next variant, which is the one the learner messed up the most in its newest version.
- * One at a time instead of all failed ones at once. (No point in grinding the rest once the skill is mastered.)
- * 
+ * Decides which exercises go into the next practice round: every one the learner failed in its newest version.
+ * Exercises without variants are included too and simply come back unchanged.
+ * Solving everything with a wrong attempt each still leaves the skill unmastered, so then all of them come back.
+ *
  * @param {Exercise[]} skillExercises
  * @param {Learner} learner
- * @returns {Exercise | null} null if no exercise of the skill has variants.
+ * @returns {Exercise[]}
  */
-export function pickWorstExercise(skillExercises, learner) {
-	/** @type {Exercise | null} */
-	let worst = null;
-	/** @type {number} */
-	let worstMistakes = -1;
-
-	for (const exercise of skillExercises) {
-		if (!exercise.exerciseData.changes) continue;
-
+export function pickPracticeExercises(skillExercises, learner) {
+	/** @type {Exercise[]} */
+	const failed = skillExercises.filter((exercise) => {
 		/** @type {string} */
 		const id = exercise.exerciseData.id;
-		/** @type {number} */
-		const mistakes = learner
+		return !learner
 			.getAttemptsForExercise(id, learner.getLatestSeed(id))
-			.filter((attempt) => !attempt.correct).length;
-
-		if (mistakes > worstMistakes) {
-			worst = exercise;
-			worstMistakes = mistakes;
-		}
-	}
-	return worst;
+			.some((attempt) => attempt.correct);
+	});
+	return failed.length > 0 ? failed : skillExercises;
 }
