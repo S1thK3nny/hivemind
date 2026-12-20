@@ -22,6 +22,7 @@ const REFERENCE_PATTERN = /\$(\w+)\.(\w+)/g;
 
 /** @type {Record<string, Helper>} */
 const HELPERS = {
+	pick,
 	filetime,
 	timestamp,
 	localTime,

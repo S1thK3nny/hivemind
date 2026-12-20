@@ -181,26 +181,99 @@
 		"type": "multiple_choice",
 		"skills": ["registry_artifacts"],
 		"requires": [],
+		"changes": [
+			{
+				"helper": "pick",
+				"name": "artifact",
+				"baseInput": { "index": "0" },
+				"list": [
+					{
+						"task": "They want to know whether the stick was ever connected to the laptop.",
+						"question": "Which hive records the USB storage devices that were connected to the laptop?",
+						"answer": "SYSTEM",
+						"explanation": "Windows registers every device it detects in the SYSTEM hive, under Enum in the control set. USB storage devices have their own branch there, USBSTOR, with one key per model and one subkey per serial number. The serial number is what links a seized stick to this laptop.\n\nSOFTWARE and NTUSER.DAT can contain traces of a drive, such as its volume label, but the record of the device itself is in SYSTEM.\n\nHARDWARE is never written to disk, but is instead rebuilt in memory each time the machine boots, so it won't be included in a disk image.",
+						"systemHint1": "",
+						"systemHint2": "",
+						"softwareHint1": "SOFTWARE holds installed programs and their settings. A different part of Windows is responsible for detecting new hardware.",
+						"softwareHint2": "Windows stores information about all detected devices in the same hive as its drivers and services.",
+						"ntuserHint1": "NTUSER.DAT belongs to a single user account. So, does a device belong to just one user, or to the entire computer?",
+						"ntuserHint2": "NTUSER.DAT may show that a user has opened a drive, but not which device was used. Information about the device itself, including its serial number, is stored in the system configuration.",
+						"generalHint1": "Think about which part of Windows detects new hardware and loads drivers for it.",
+						"generalHint2": "Devices, drivers and services are all part of the system configuration. Which hive stores this information?"
+					},
+					{
+						"task": "They suspect that Windows was reinstalled shortly before the raid to get rid of evidence.",
+						"question": "Which hive records when Windows was installed on the laptop?",
+						"answer": "SOFTWARE",
+						"explanation": "Windows stores details about its own installation in the SOFTWARE hive, under Microsoft\\Windows NT\\CurrentVersion. These values include the edition, the build and the install date in InstallDate and InstallTime.\n\nMajor Windows updates overwrite these values, so the date can also mark the last major upgrade instead of a fresh installation.",
+						"systemHint1": "SYSTEM holds what Windows needs to boot, like drivers and services. Does Windows need to know its installation date to boot?",
+						"systemHint2": "The Windows installation details are a system-wide setting that is not required for Windows to boot. They are kept in the same hive as the installed programs.",
+						"softwareHint1": "",
+						"softwareHint2": "",
+						"ntuserHint1": "NTUSER.DAT belongs to a single user account. Is Windows installed for one user or for the whole computer?",
+						"ntuserHint2": "Windows is installed once for the entire computer, so its details are stored in a hive that all users share, along with the installed programs.",
+						"generalHint1": "Think about whether the information belongs to one user or to the entire computer, and whether Windows needs it to boot.",
+						"generalHint2": "The installation date is a detail of the Windows installation itself. Which hive holds the installed software and system-wide settings?"
+					},
+					{
+						"task": "They want to know whether the laptop owner opened the stolen documents on the laptop.",
+						"question": "Which hive records the documents a user opened recently?",
+						"answer": "NTUSER.DAT",
+						"explanation": "Every user account has its own NTUSER.DAT file, in which Windows records which files that user has opened recently under Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RecentDocs. Because the hive belongs to one account, it also shows which user opened them.\n\nSYSTEM and SOFTWARE hold settings for the entire computer rather than the activity of a single user.",
+						"systemHint1": "SYSTEM holds what Windows needs to boot, like drivers and services. Is opening a document part of that?",
+						"systemHint2": "Opening a document is something a single user does. Which hive records the activity of one user account?",
+						"softwareHint1": "SOFTWARE holds installed programs and settings for the entire computer. Does opening a document concern the entire computer?",
+						"softwareHint2": "The documents someone opened are part of their own activity, which is stored in the hive of their user account.",
+						"ntuserHint1": "",
+						"ntuserHint2": "",
+						"generalHint1": "Think about whether the information belongs to one user or to the entire computer.",
+						"generalHint2": "Opening a document is the activity of one user. Which hive exists once per user account?"
+					},
+					{
+						"task": "To read the timestamps in the hives correctly, they need the time zone the laptop was set to.",
+						"question": "Which hive records the time zone setting of the laptop?",
+						"answer": "SYSTEM",
+						"explanation": "Windows stores the time zone setting in the SYSTEM hive, under Control\\TimeZoneInformation in the control set. Windows needs it while booting to set the system clock, before any user logs in.\n\nThe values in this key are what you need to convert the UTC timestamps of the registry into the local time of the laptop.",
+						"systemHint1": "",
+						"systemHint2": "",
+						"softwareHint1": "SOFTWARE holds installed programs and their settings. Is the time zone a setting of a program?",
+						"softwareHint2": "Windows needs the time zone while it boots, before any program runs. It is stored with the rest of the configuration Windows boots with.",
+						"ntuserHint1": "NTUSER.DAT belongs to one user account only. Does the time zone apply to one user or to the whole computer?",
+						"ntuserHint2": "The time zone is relevant to the whole computer and is required when the computer is booted up, before any user logs in.",
+						"generalHint1": "Think about whether the information belongs to one user or to the entire computer, and whether Windows needs it to boot.",
+						"generalHint2": "Windows needs to know the time zone in order to set the clock when it boots up. Which hive holds the configuration that Windows boots with?"
+					}
+				]
+			}
+		],
 		"reading": "The registry is not one big database. It is split into hives and each hive is stored in its own file. On a running system, regedit shows them under root keys like HKEY_LOCAL_MACHINE. On a seized disk there is no running Windows, so you open the hive files directly:\n\nSYSTEM (C:\\Windows\\System32\\config\\SYSTEM): the configuration Windows needs to boot, including drivers and services.\n\nSOFTWARE (C:\\Windows\\System32\\config\\SOFTWARE): installed programs and system-wide settings.\n\nNTUSER.DAT (C:\\Users\\<name>\\NTUSER.DAT): one per user account. It records what that user did, like the programs they started and the files they opened.\n\nNot everything regedit shows comes from a file. HKEY_LOCAL_MACHINE\\HARDWARE is built from scratch every time Windows starts and is lost when it shuts down, so it never shows up in an offline analysis.",
-		"prompt": "During a raid on the home of the laptop owner, the team found a USB stick containing stolen company documents. They want to know whether the stick was ever connected to the laptop. You have copies of the laptop's hive files.\n\nWhich hive records the USB storage devices that were connected to the laptop?",
+		"prompt": "During a raid on the home of the laptop owner, the team found a USB stick containing stolen company documents. $artifact.task You have copies of the laptop's hive files.\n\n$artifact.question",
 		"options": ["SYSTEM", "SOFTWARE", "NTUSER.DAT", "HARDWARE"],
-		"answer": "SYSTEM",
-		"explanation": "Windows registers every device it detects in the SYSTEM hive, under Enum in the control set. USB storage devices have their own branch there, USBSTOR, with one key per model and one subkey per serial number. The serial number is what links a seized stick to this laptop.\n\nSOFTWARE and NTUSER.DAT can hold side traces of a drive, like its volume label, but the record of the device itself is in SYSTEM.\n\nHARDWARE is never written to disk, but instead rebuilt in memory each time the machine boots, so it won't be in a disk image.",
+		"answer": "$artifact.answer",
+		"explanation": "$artifact.explanation",
 		"predictedMistakes": [
+			{
+				"id": "chose_system",
+				"answer": "SYSTEM",
+				"hints": [
+					"$artifact.systemHint1",
+					"$artifact.systemHint2"
+				]
+			},
 			{
 				"id": "chose_ntuser",
 				"answer": "NTUSER.DAT",
 				"hints": [
-					"NTUSER.DAT belongs to a single user account. Does a device belong to just one user or to the entire computer?",
-					"NTUSER.DAT may show that a user has opened a drive, but not which device was used. Information about the device itself, including its serial number, is stored in the system configuration."
+					"$artifact.ntuserHint1",
+					"$artifact.ntuserHint2"
 				]
 			},
 			{
 				"id": "chose_software",
 				"answer": "SOFTWARE",
 				"hints": [
-					"SOFTWARE holds installed programs and their settings. A different part of Windows is responsible for detecting new hardware.",
-					"Windows registers all detected devices in the same hive as its drivers and services."
+					"$artifact.softwareHint1",
+					"$artifact.softwareHint2"
 				]
 			},
 			{
@@ -213,8 +286,8 @@
 			}
 		],
 		"generalHints": [
-			"Think about which part of Windows detects new hardware and loads drivers for it.",
-			"Devices, drivers and services are all part of the system configuration. Which hive stores it?"
+			"$artifact.generalHint1",
+			"$artifact.generalHint2"
 		]
 	},
 	{
@@ -246,10 +319,39 @@
 		"type": "key_selection",
 		"skills": ["registry_artifacts"],
 		"requires": [],
+		"changes": [
+			{
+				"helper": "pick",
+				"name": "stick",
+				"baseInput": { "index": "0" },
+				"list": [
+					{
+						"serial": "4C530012450531101593",
+						"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012450531101593&0",
+						"explanation": "The instance key 4C530012450531101593&0 matches the serial number read from the stick, so the stick was connected to the laptop. The other two instance keys are different sticks of the same model: same vendor and product, but different serial numbers.\n\nA matching serial number is strong evidence, but not absolute proof. Some devices report serial numbers that aren't unique, so a report should state that the serial numbers match rather than that it is proven to be the same stick."
+					},
+					{
+						"serial": "4C530012230531102000",
+						"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012230531102000&0",
+						"explanation": "The instance key 4C530012230531102000&0 matches the serial number read from the stick, so the stick was connected to the laptop. The other two instance keys are different sticks of the same model: same vendor and product, but different serial numbers.\n\nA matching serial number is strong evidence, but not absolute proof. Some devices report serial numbers that aren't unique, so a report should state that the serial numbers match rather than that it is proven to be the same stick."
+					},
+					{
+						"serial": "4C530012550531106501",
+						"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012550531106501&0",
+						"explanation": "The instance key 4C530012550531106501&0 matches the serial number read from the stick, so the stick was connected to the laptop. The other two instance keys are different sticks of the same model: same vendor and product, but different serial numbers.\n\nA matching serial number is strong evidence, but not absolute proof. Some devices report serial numbers that aren't unique, so a report should state that the serial numbers match rather than that it is proven to be the same stick."
+					},
+					{
+						"serial": "4C530012450531105193",
+						"answer": "",
+						"explanation": "None of the three instance keys matches the serial number read from the stick. They belong to other sticks of the same model, so the laptop has no record of this stick and there is no evidence that it was ever connected.\n\nThat is not proof that it never was. Records can be deleted, so a report should state that no record of the stick was found rather than that it was never connected."
+					}
+				]
+			}
+		],
 		"reading": "Windows keeps a record of every USB storage device it has detected. It is stored in the SYSTEM hive, under Enum\\USBSTOR in the control set. The record has two levels:\n\nDevice key: one per model, named Disk&Ven_<vendor>&Prod_<product>&Rev_<revision>. Every stick of the same model shares this key.\n\nInstance key: one per physical device, directly below its device key. It is named after the serial number the device reports, followed by &0.\n\nThe serial number is what tells two sticks of the same model apart. If the second character of the instance key is &, the device reported no serial number and Windows generated an ID instead. Such an ID can't be matched to a physical stick.\n\nThe instance key also has a Properties subkey that stores when the device was first installed and when it was last connected and removed.",
-		"prompt": "Thanks to your efforts, we know which control set was active on the laptop. Now find out whether the USB stick found during the raid was ever connected to it.\n\nEvidence from the stick: SanDisk Cruzer Fit, serial number 4C530012450531101593\n\nIf the laptop has a record of the stick, select its USBSTOR key and submit it. If there is nothing to find, submit without selecting a key.",
-		"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012450531101593&0",
-		"explanation": "The instance key 4C530012450531101593&0 matches the serial number read from the stick, so the stick was connected to the laptop. The other two instance keys are different sticks of the same model: same vendor and product, but different serial numbers.\n\nA matching serial number is strong evidence, but not absolute proof. Some devices report serial numbers that aren't unique, so a report should state that the serial numbers match rather than that it is proven to be the same stick.",
+		"prompt": "Thanks to your efforts, we know which control set was active on the laptop. Now find out whether the USB stick found during the raid was ever connected to it.\n\nEvidence from the stick: SanDisk Cruzer Fit, serial number $stick.serial\n\nIf the laptop has a record of the stick, select its USBSTOR key and submit it. If there is nothing to find, submit without selecting a key.",
+		"answer": "$stick.answer",
+		"explanation": "$stick.explanation",
 		"predictedMistakes": [
 			{
 				"id": "chose_model_key",
@@ -257,6 +359,14 @@
 				"hints": [
 					"This key matches the sticks vendor and product, but every SanDisk Cruzer Fit ever connected shares it. What sets this exact stick apart?",
 					"Open the model key and compare the names of its subkeys with the serial number from the stick."
+				]
+			},
+			{
+				"id": "chose_decoy_serial_1593",
+				"answer": "SYSTEM\\ControlSet001\\Enum\\USBSTOR\\Disk&Ven_SanDisk&Prod_Cruzer_Fit&Rev_2.01\\4C530012450531101593&0",
+				"hints": [
+					"This is a stick of the same model. Does its serial number really match the one from the evidence?",
+					"Compare the serial numbers character by character. They start the same, but differ slightly."
 				]
 			},
 			{
