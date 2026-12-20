@@ -51,16 +51,29 @@ const overviewTime = getElement("overview-time");
 const overviewMastery = getElement("overview-mastery");
 const continueLink = /** @type {HTMLAnchorElement} */ (getElement("continue-skill"));
 const tryAgainLink = /** @type {HTMLAnchorElement} */ (getElement("try-again"));
+const answerControls = /** @type {HTMLFieldSetElement} */ (getElement("answer-controls"));
+const versionSwitcher = getElement("version-switcher");
+const versionLabel = getElement("version-label");
+const versionPrev = /** @type {HTMLButtonElement} */ (getElement("version-prev"));
+const versionNext = /** @type {HTMLButtonElement} */ (getElement("version-next"));
 
 const progressBar = createProgressBar(selectedKey);
 getElement("page-title").after(progressBar);
 updateProgressBar(progressBar, skillExercises, learner);
 
 /** @type {Exercise[]} */
-const slots = [...skillExercises];
+const slots = skillExercises.map(
+    (exercise) => exercise.withSeed(learner.getLatestSeed(exercise.exerciseData.id))
+);
 
 /** @type {number[] | null} */
 let round = null;
+
+/** @type {(number | null)[]} */
+let versions = [];
+
+/** @type {number} */
+let versionIndex = 0;
 
 /** @type {number} */
 let currentIndex = 0;
@@ -99,7 +112,9 @@ function show(index, showingReading) {
     if (showingReading) {
         readingText.textContent = exercise.exerciseData.reading;
     } else {
-        showExercise(exercise, learner);
+        versions = learner.getSeeds(exercise.exerciseData.id).filter((seed) => seed !== exercise.seed);
+        versions.push(exercise.seed);
+        showVersion(versions.length - 1);
     }
 
     /** @type {boolean} */
@@ -112,6 +127,28 @@ function show(index, showingReading) {
     backButton.textContent = isFirstReading ? "Back to menu" : "Back";
     nextButton.textContent = isLastExercise ? "Finish" : "Next";
     nextButton.disabled = !showingReading && !learner.hasFinished(exercise);
+}
+
+/**
+ * Allows the learner to look at older variants / exercise but with a different seed.
+ *
+ * @param {number} index
+ * @returns {void}
+ */
+function showVersion(index) {
+    versionIndex = index;
+
+    /** @type {boolean} */
+    const isLatest = index === versions.length - 1;
+    /** @type {Exercise} */
+    const exercise = isLatest ? slots[currentIndex] : skillExercises[currentIndex].withSeed(versions[index]);
+    showExercise(exercise, learner);
+    if (!isLatest) answerControls.disabled = true;
+
+    versionSwitcher.hidden = versions.length < 2 || !exercise.exerciseData.changes;
+    versionLabel.textContent = `Version ${index + 1}/${versions.length}`;
+    versionPrev.disabled = index === 0;
+    versionNext.disabled = isLatest;
 }
 
 /**
@@ -226,6 +263,9 @@ document.addEventListener("attempt-recorded", () => {
 // Without this, Chromium would just reopen the overview instead of starting a new round.
 tryAgainLink.href = location.href;
 tryAgainLink.addEventListener("click", () => history.replaceState(null, ""));
+
+versionPrev.addEventListener("click", () => showVersion(versionIndex - 1));
+versionNext.addEventListener("click", () => showVersion(versionIndex + 1));
 
 backButton.addEventListener("click", () => {
     if (currentReading && currentIndex === 0) {

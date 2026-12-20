@@ -150,6 +150,18 @@ export class Learner {
     }
 
     /**
+     * @param {string} exerciseId
+     * @returns {(number | null)[]}
+     */
+    getSeeds(exerciseId) {
+        /** @type {(number | null)[]} */
+        const seeds = this.state.history
+            .filter(attempt => attempt.exerciseId === exerciseId)
+            .map(attempt => attempt.seed);
+        return [...new Set(seeds)];
+    }
+
+    /**
      * Derives an exercises status from the learners attempts.
      *
      * @param {Exercise} exercise

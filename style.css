@@ -561,6 +561,22 @@ value-pane {
 	display: none;
 }
 
+.version-switcher {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.75rem;
+}
+
+.version-switcher button {
+	margin: 0;
+	padding: 0.25rem 0.75rem;
+}
+
+.version-switcher[hidden] {
+	display: none;
+}
+
 .overview-row {
 	margin-top: 0.5rem;
 	padding: 0.625rem 0.875rem;
