@@ -400,36 +400,61 @@
 		]
 	},
 	{
-		"id": "test",
-		"type": "multiple_choice",
+		"id": "case_last_connected",
+		"type": "input",
+		"format": "datetime",
+		"showHive": true,
 		"skills": ["timestamps", "registry_artifacts"],
 		"requires": ["timestamps", "registry_artifacts"],
-		"reading": "test",
-		"prompt": "test",
-		"options": ["Unix timestamp", "FILETIME", "SYSTEMTIME"],
-		"answer": "FILETIME",
-		"explanation": "test",
+		"reading": "The Properties subkey of a USBSTOR instance key holds more than the device name. Below it, the key {83da6326-97a6-4088-9453-a1923f573b29} groups the timestamps of the device, each in its own numbered subkey:\n\n0064: when the device was first installed.\n0065: when its driver was last installed.\n0066: when the device was last connected.\n0067: when the device was last removed.\n\nEach of them holds a single FILETIME value in UTC, stored in little-endian byte order like every FILETIME. Windows only records them since Windows 8, so older systems don't have them.\n\nConverting a FILETIME into a date by hand is impractical, but one line of PowerShell or Python does it. Both take the value in reading order as a hex number with 0x in front, e.g. 0x01DC34727EA60D80:\nPowerShell: [DateTime]::FromFileTimeUtc(0x01DC34727EA60D80)\nPython (after from datetime import datetime, timedelta): datetime(1601, 1, 1) + timedelta(microseconds=0x01DC34727EA60D80 // 10)\nBoth return the time in UTC.\n\nTo know what the suspect's clock showed, the UTC time has to be converted with TimeZoneInformation from the same SYSTEM hive. Whether daylight saving time applies on a given day is stored there too: StandardStart and DaylightStart are SYSTEMTIME rules, where the year is 0, the month is the month of the switch, the day of week is the weekday (0 = Sunday) and the day is which occurrence of that weekday in the month it is (5 = the last).",
+		"prompt": "The serial numbers match, so the stick from the raid was connected to the laptop. In the interview, the owner says they haven't touched the stick since Sunday lunchtime.\n\nEvidence from the stick: SanDisk Cruzer Fit, serial number 4C530012450531101593\n\nUse the registry browser to find out when the stick was last connected to the laptop.\nDecode the FILETIME in PowerShell or Python. What did the laptop's clock show at that moment? Enter it as YYYY-MM-DD HH:MM:SS.",
+		"answer": "2016-11-13 19:27:03",
+		"explanation": "The subkey 0066 under Properties\\{83da6326-97a6-4088-9453-a1923f573b29} of the sticks instance key holds the bytes 1B 92 61 D2 0D 3E D2 01. Read in little-endian order they form the FILETIME 01D23E0DD261921B, which is 2016-11-14 00:27:03 UTC.\n\nTimeZoneInformation shows Eastern Standard Time with a Bias of 300. StandardStart is the first Sunday of November at 02:00, which was 2016-11-06, so standard time applied and StandardBias (0) is added. Local time = UTC - 300 minutes = 2016-11-13 19:27:03.\n\nThat was Sunday evening, hours after the owner claims to have last touched the stick. The date changed too: in UTC it was already Monday, so a report based on the UTC time would have placed the connection on the wrong day.",
 		"predictedMistakes": [
 			{
-				"id": "chose_unix",
-				"answer": "Unix timestamp",
+				"id": "chose_first_install",
+				"answer": "2016-11-13 18:13:32",
 				"hints": [
-					"test",
-					"test"
+					"This is when the stick was connected for the first time. Which of the numbered subkeys records the last connection?",
+					"0064 and 0065 record the installation, and the instance key was last written at the same moment. The last connection is stored in 0066."
 				]
 			},
 			{
-				"id": "chose_systemtime",
-				"answer": "SYSTEMTIME",
+				"id": "chose_removal",
+				"answer": "2016-11-13 19:31:38",
 				"hints": [
-					"test",
-					"test"
+					"This is when the stick was removed. The question asks when it was connected.",
+					"0067 records the last removal. The last connection is stored in 0066."
+				]
+			},
+			{
+				"id": "no_conversion",
+				"answer": "2016-11-14 00:27:03",
+				"hints": [
+					"The FILETIME is in UTC. The question asks what the laptop's clock showed.",
+					"Convert the UTC time with the values in ControlSet001\\Control\\TimeZoneInformation: UTC = local time + Bias + StandardBias or DaylightBias."
+				]
+			},
+			{
+				"id": "bias_wrong_sign",
+				"answer": "2016-11-14 05:27:03",
+				"hints": [
+					"Rearrange UTC = local time + Bias + StandardBias step by step. What happens to the sign of Bias when it moves to the other side?",
+					"Moving Bias and StandardBias to the other side flips their signs: local time = UTC - 300 - 0 minutes."
+				]
+			},
+			{
+				"id": "applied_daylight",
+				"answer": "2016-11-13 20:27:03",
+				"hints": [
+					"Was daylight saving time active on that day? StandardStart tells you when it ends.",
+					"StandardStart is the first Sunday of November at 02:00, which was 2016-11-06. The stick was connected a week later, so StandardBias (0) applies instead of DaylightBias."
 				]
 			}
 		],
 		"generalHints": [
-			"test",
-			"test"
+			"Start at the sticks instance key under ControlSet001\\Enum\\USBSTOR and open its Properties subkey.",
+			"The last connection is stored in Properties\\{83da6326-97a6-4088-9453-a1923f573b29}\\0066. Decode the FILETIME, then convert it to local time with ControlSet001\\Control\\TimeZoneInformation."
 		]
 	}
 ]

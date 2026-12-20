@@ -24,6 +24,7 @@ import { buildVariant } from "../variants.js";
  * @property {PredictedMistake[]} predictedMistakes
  * @property {string[]} generalHints
  * @property {Change[]} [changes]
+ * @property {boolean} [showHive]
  */
 
 export class Exercise {

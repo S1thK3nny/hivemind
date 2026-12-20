@@ -119,6 +119,8 @@ document.addEventListener("key-select", (event) => {
     /** @type {KeySelectDetail} */
     const detail = /** @type {CustomEvent<KeySelectDetail>} */ (event).detail;
     const answer = /** @type {HTMLInputElement} */ (form.elements.namedItem("answer"));
+    // Only the key selection field is filled from the tree, a typed answer must survive browsing.
+    if (!answer.readOnly) return;
     answer.value = detail.path;
 });
 
@@ -154,6 +156,9 @@ export function showExercise(exercise, learner) {
 		default:
 			throw new Error(`${data.id}: no answer area for type "${data.type}"`);
 	}
+
+	// Combined tasks make the learner look up the evidence in the hives themselves.
+	if (data.showHive) getElement("hive-container").hidden = false;
 
 	/** @type {Attempt[]} */
 	const previous_attempts = learner.getAttemptsForExercise(data.id, exercise.seed);
