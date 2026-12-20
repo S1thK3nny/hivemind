@@ -1,3 +1,4 @@
+import { filetime, timestamp, localTime } from "./time_helpers.js";
 /** @import { ExerciseData } from "./exercises/exercise.js" */
 
 /**
@@ -5,33 +6,25 @@
  * @property {string} helper
  * @property {string} name
  * @property {Record<string, string>} baseInput
+ * @property {Record<string, string>[]} [list]
  */
 
 /**
  * @callback Helper
  * @param {() => number} rng
  * @param {Record<string, string>} params
+ * @param {Record<string, string>[]} list
  * @returns {Record<string, string>}
  */
 
 /** @type {RegExp} */
 const REFERENCE_PATTERN = /\$(\w+)\.(\w+)/g;
 
-/** @type {bigint} */
-const FILETIME_AT_UNIX_EPOCH = 116444736000000000n;
-
-/** @type {number} */
-const TICKS_PER_MILLISECOND = 10000;
-
-/** @type {number} */
-const GENERATE_FROM = Date.UTC(2015, 0, 1);
-
-/** @type {number} */
-const GENERATE_TO = Date.UTC(2029, 0, 1);
-
 /** @type {Record<string, Helper>} */
 const HELPERS = {
 	filetime,
+	timestamp,
+	localTime,
 };
 
 /**
@@ -73,7 +66,7 @@ export function buildVariant(template, seed) {
 		const helper = HELPERS[change.helper];
 		if (!helper) throw new Error(`${template.id}: unknown helper "${change.helper}"`);
 
-		values[change.name] = helper(rng, seed === null ? change.baseInput : {});
+		values[change.name] = helper(rng, seed === null ? change.baseInput : {}, change.list ?? []);
 	}
 
 	/** @type {string} */
@@ -94,47 +87,15 @@ export function buildVariant(template, seed) {
 }
 
 /**
- * Generates a FILETIME between 2015 and 2028, so it starts with 01 D in reading order.
+ * Picks a case from the JSON list, so new cases need no new code.
  *
  * @param {() => number} rng
- * @param {Record<string, string>} params utc as YYYY-MM-DD HH:MM:SS, generated if missing.
+ * @param {Record<string, string>} params
+ * @param {Record<string, string>[]} list
  * @returns {Record<string, string>}
  */
-function filetime(rng, params) {
+export function pick(rng, params, list) {
 	/** @type {number} */
-	let milliseconds;
-	/** @type {number} */
-	let subMillisecondTicks = 0;
-
-	if (params.utc) {
-		/** @type {string} */
-		const isoUtc = params.utc.replace(" ", "T") + "Z";
-		milliseconds = Date.parse(isoUtc);
-	} else {
-		milliseconds = GENERATE_FROM + Math.floor(rng() * (GENERATE_TO - GENERATE_FROM));
-		subMillisecondTicks = Math.floor(rng() * TICKS_PER_MILLISECOND);
-	}
-
-	/** @type {bigint} */
-	const ticks = BigInt(milliseconds) * BigInt(TICKS_PER_MILLISECOND) + BigInt(subMillisecondTicks);
-	/** @type {bigint} */
-	const value = FILETIME_AT_UNIX_EPOCH + ticks;
-
-	/** @type {string} */
-	const hex = value.toString(16).toUpperCase().padStart(16, "0");
-	/** @type {string[]} */
-	const readingOrder = /** @type {string[]} */ (hex.match(/../g));
-	/** @type {string[]} */
-	const stored = [...readingOrder].reverse();
-	/** @type {string} */
-	const storedText = stored.join(" ");
-
-	return {
-		stored: storedText,
-		readingOrder: readingOrder.join(" "),
-		digitsReversed: [...storedText].reverse().join(""),
-		firstByte: stored[0],
-		lastByte: stored[stored.length - 1],
-		decimal: value.toString(),
-	};
+	const index = params.index ? Number(params.index) : Math.floor(rng() * list.length);
+	return list[index];
 }

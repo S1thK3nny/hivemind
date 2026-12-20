@@ -4,18 +4,63 @@
 		"type": "multiple_choice",
 		"skills": ["timestamps"],
 		"requires": [],
+		"changes": [
+			{
+				"helper": "timestamp",
+				"name": "time",
+				"baseInput": { "index": "0", "utc": "2025-10-03 14:32:07" },
+				"list": [
+					{
+						"format": "FILETIME",
+						"hive": "SYSTEM",
+						"key": "ControlSet001\\Control\\Windows",
+						"value": "ShutdownTime",
+						"ruledOut": "When read as Unix time, it would represent a time billions of years in the future; Meanwhile, SYSTEMTIME requires 16 bytes. That doesn't match the length of the raw data."
+					},
+					{
+						"format": "FILETIME",
+						"hive": "SOFTWARE",
+						"key": "Microsoft\\Windows NT\\CurrentVersion",
+						"value": "InstallTime",
+						"ruledOut": "When read as Unix time, it would represent a time billions of years in the future; Meanwhile, SYSTEMTIME requires 16 bytes. That doesn't match the length of the raw data."
+					},
+					{
+						"format": "Unix timestamp",
+						"hive": "SOFTWARE",
+						"key": "Microsoft\\Windows NT\\CurrentVersion",
+						"value": "InstallDate",
+						"ruledOut": "FILETIME requires 8 bytes and SYSTEMTIME 16 bytes. Neither matches the length of the raw data."
+					},
+					{
+						"format": "SYSTEMTIME",
+						"hive": "SOFTWARE",
+						"key": "Microsoft\\Windows NT\\CurrentVersion\\NetworkList\\Profiles\\{6CCC10D8-DF39-479A-A486-EEDD5E684BB3}",
+						"value": "DateLastConnected",
+						"ruledOut": "FILETIME requires 8 bytes and Unix time 4 bytes. Neither matches the length of the raw data."
+					}
+				]
+			}
+		],
 		"reading": "Windows stores points in time in several formats. Three of these formats appear repeatedly in registry evidence:\n\nFILETIME: 8 bytes. This is a 64bit count of 100 nanosecond intervals since 1601-01-01 00:00 UTC.\nUnix time: 4 bytes. A 32bit count of seconds since 1970-01-01 00:00 UTC.\nSYSTEMTIME: 16 bytes. Eight 2 byte fields: year, month, day of the week, day, hour, minute, second and millisecond.\n\nAll three are stored as little endian, so the least significant byte comes first. The length of a value is often the quickest way to tell them apart.",
-		"prompt": "While analysing the SYSTEM hive of a seized laptop, you find the value ShutdownTime under ControlSet001\\Control\\Windows.\nIts raw data is 80 0D A6 7E 72 34 DC 01.\nWhich timestamp format is this?",
+		"prompt": "While analysing the $time.hive hive of a seized laptop, you find the value $time.value under $time.key.\nIts raw data is $time.stored.\nWhich timestamp format is this?",
 		"options": ["Unix timestamp", "FILETIME", "SYSTEMTIME"],
-		"answer": "FILETIME",
-		"explanation": "As FILETIME, the value returns 2025-10-03 14:32:07 UTC.\nWhen read as Unix time, it would represent a time billions of years in the future; Meanwhile, SYSTEMTIME requires 16 bytes. That doesn't match the length of the raw data.",
+		"answer": "$time.format",
+		"explanation": "As $time.format, the value returns $time.decoded.\n$time.ruledOut",
 		"predictedMistakes": [
+			{
+				"id": "chose_filetime",
+				"answer": "FILETIME",
+				"hints": [
+					"Count the bytes in the raw data. Every pair of hex digits is one byte.",
+					"A FILETIME is 8 bytes long, but this value has $time.byteCount. Which format is exactly $time.byteCount bytes long?"
+				]
+			},
 			{
 				"id": "chose_unix",
 				"answer": "Unix timestamp",
 				"hints": [
 					"Count the bytes in the raw data. Every pair of hex digits is one byte.",
-					"A Unix timestamp is 4 bytes long, but this value has 8. Which format is exactly 8 bytes long?"
+					"A Unix timestamp is 4 bytes long, but this value has $time.byteCount. Which format is exactly $time.byteCount bytes long?"
 				]
 			},
 			{
@@ -23,7 +68,7 @@
 				"answer": "SYSTEMTIME",
 				"hints": [
 					"Count the bytes in the raw data. Every pair of hex digits is one byte.",
-					"A SYSTEMTIME is 16 bytes long: eight 2-byte fields for year, month, day of the week, day, hour, minute, second and millisecond. This value has only 8."
+					"A SYSTEMTIME is 16 bytes long: eight 2-byte fields for year, month, day of the week, day, hour, minute, second and millisecond. This value has only $time.byteCount."
 				]
 			}
 		],
@@ -74,39 +119,61 @@
 		"format": "datetime",
 		"skills": ["timestamps"],
 		"requires": [],
+		"changes": [
+			{
+				"helper": "localTime",
+				"name": "tz",
+				"baseInput": { "index": "0", "utc": "2025-10-03 14:32:07" },
+				"list": [
+					{ "keyName": "W. Europe Standard Time", "iana": "Europe/Berlin", "bias": "-60" },
+					{ "keyName": "Eastern Standard Time", "iana": "America/New_York", "bias": "300" },
+					{ "keyName": "Central Standard Time", "iana": "America/Chicago", "bias": "360" },
+					{ "keyName": "Pacific Standard Time", "iana": "America/Los_Angeles", "bias": "480" },
+					{ "keyName": "AUS Eastern Standard Time", "iana": "Australia/Sydney", "bias": "-600" }
+				]
+			}
+		],
 		"reading": "Converters and forensic tools show FILETIME values in UTC. To know what the user saw on the screen, you need the computers local time. The time zone settings are stored in the SYSTEM hive under ControlSet001\\Control\\TimeZoneInformation:\n\nTimeZoneKeyName: the name of the time zone.\nBias: the offset of local standard time from UTC (in minutes).\nStandardBias: added to Bias while standard time is active, usually 0.\nDaylightBias: added to Bias while daylight saving time is active.\n\nWindows defines UTC = local time + Bias + StandardBias or DaylightBias. Rearranging it gives you the local timestamp. For time zones ahead of UTC, e.g. Germany, the bias is negative.\n\nThe bias values are REG_DWORD, but they hold signed numbers. regedit shows -60 as 0xffffffc4 (4294967236). A value close to 0xffffffff is a small negative number: 0xffffffff is -1, 0xffffffc4 is -60.\n\nThe same key also contains ActiveTimeBias. It holds the offset that was active when the system last ran, which is not necessarily the one at the time of an older event. It shouldn't be relied on to convert past timestamps.",
-		"prompt": "You converted the ShutdownTime value to 2025-10-03 14:32:07 UTC. The suspect claims the laptop was switched off before 16:00 local time.\nUnder ControlSet001\\Control\\TimeZoneInformation you find:\n\nTimeZoneKeyName: W. Europe Standard Time\nBias: 0xffffffc4 (4294967236)\nStandardBias: 0x00000000 (0)\nDaylightBias: 0xffffffc4 (4294967236)\n\nDaylight saving time was active on 2025-10-03.\nWhat did the laptop's clock show at shutdown? Enter it as YYYY-MM-DD HH:MM:SS.",
-		"answer": "2025-10-03 16:32:07",
-		"explanation": "Daylight saving time was active, so the offset is Bias + DaylightBias = -60 + -60 = -120 minutes. Local time = UTC - (-120 minutes) = 14:32:07 + 2 hours = 16:32:07.\nThe laptop shut down at 16:32 local time, which contradicts the suspect's statement. Tools show registry timestamps in UTC, so always check which time zone a time refers to before comparing it with statements or other evidence.",
+		"prompt": "You converted the ShutdownTime value to $tz.utc UTC.\nUnder ControlSet001\\Control\\TimeZoneInformation you find:\n\nTimeZoneKeyName: $tz.keyName\nBias: $tz.biasDword\nStandardBias: $tz.standardBiasDword\nDaylightBias: $tz.daylightBiasDword\n\nDaylight saving time $tz.was active on that day.\nWhat did the laptop's clock show at shutdown? Enter it as YYYY-MM-DD HH:MM:SS.",
+		"answer": "$tz.local",
+		"explanation": "Daylight saving time $tz.was active, so the offset is Bias + $tz.activeName = $tz.bias + $tz.activeBias = $tz.offset minutes. Local time = UTC - ($tz.offset minutes) = $tz.local.\nTools show registry timestamps in UTC, so always check which time zone a time refers to before comparing it with statements or other evidence.",
 		"predictedMistakes": [
 			{
 				"id": "bias_wrong_sign",
-				"answer": "2025-10-03 12:32:07",
+				"answer": "$tz.wrongSign",
 				"hints": [
-					"Rearrange UTC = local time + Bias + DaylightBias step by step. What happens to the sign of Bias and DaylightBias when they move to the other side?",
-					"Moving both values to the other side flips their signs: local time = UTC - Bias - DaylightBias. Both are -60, so you add 120 minutes."
+					"Rearrange UTC = local time + Bias + $tz.activeName step by step. What happens to the sign of Bias and $tz.activeName when they move to the other side?",
+					"Moving both values to the other side flips their signs: local time = UTC - Bias - $tz.activeName = UTC - ($tz.offset minutes)."
 				]
 			},
 			{
 				"id": "ignored_daylight",
-				"answer": "2025-10-03 15:32:07",
+				"answer": "$tz.ignoredDaylight",
 				"hints": [
 					"Daylight saving time was active on that day. Which value in the formula accounts for it?",
-					"During daylight saving time the formula is UTC = local time + Bias + DaylightBias, so the offset is -60 + -60 = -120 minutes in total."
+					"During daylight saving time the formula is UTC = local time + Bias + DaylightBias, so the offset is $tz.bias + $tz.activeBias = $tz.offset minutes in total."
+				]
+			},
+			{
+				"id": "applied_daylight",
+				"answer": "$tz.appliedDaylight",
+				"hints": [
+					"Daylight saving time was not active on that day. Which bias applies then?",
+					"Outside daylight saving time the formula is UTC = local time + Bias + StandardBias, so the offset is $tz.bias + $tz.activeBias = $tz.offset minutes in total."
 				]
 			},
 			{
 				"id": "no_conversion",
-				"answer": "2025-10-03 14:32:07",
+				"answer": "$tz.utc",
 				"hints": [
 					"The converted value is in UTC. The question asks for the laptop's local time.",
-					"Rearrange UTC = local time + Bias + DaylightBias to get the local time, then insert the values from TimeZoneInformation."
+					"Rearrange UTC = local time + Bias + $tz.activeName to get the local time, then insert the values from TimeZoneInformation."
 				]
 			}
 		],
 		"generalHints": [
-			"Read Bias and DaylightBias as signed numbers first. 0xffffffc4 is a small negative number.",
-			"0xffffffc4 is -60. Rearrange UTC = local time + Bias + DaylightBias to get the local time and insert both values."
+			"Read Bias and $tz.activeName as signed numbers first. A value close to 0xffffffff is a small negative number.",
+			"Bias is $tz.bias and $tz.activeName is $tz.activeBias. Rearrange UTC = local time + Bias + $tz.activeName to get the local time and insert both values."
 		]
 	},
 	{
